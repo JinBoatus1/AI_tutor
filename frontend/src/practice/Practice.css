@@ -27,7 +27,9 @@
 .pr-mastery-labels span.is-on { color: var(--teal); font-weight: 600; }
 
 /* ---- stage stepper ---- */
-.pr-stepper { display: flex; gap: 6px; }
+.pr-stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Long walkthroughs wrap onto more rows instead of widening the panel. */
+.guide-panel .pr-step-btn { flex: 1 0 64px; }
 .pr-step-btn {
   flex: 1; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--sheet);
   padding: 7px 6px; font-size: 0.78rem; color: var(--ink-3); cursor: pointer;
@@ -37,6 +39,10 @@
 .pr-step-btn--active { border-color: var(--teal); background: var(--teal-tint); color: var(--teal); font-weight: 600; }
 .pr-step-btn--locked { opacity: 0.45; cursor: not-allowed; }
 .pr-step-btn--done:not(.pr-step-btn--active) { border-color: var(--teal-edge); }
+
+/* Blank lines in a guide body start a new paragraph. */
+.guide-panel .guide-body { white-space: pre-line; }
+.guide-panel .guide-body .katex-display { margin: 0.6em 0; white-space: normal; }
 
 .guide-panel .guide-book-hint {
   font-size: 0.88rem;

@@ -35,12 +35,19 @@ export interface GuideDoneStep {
   body: string;
 }
 
-export type GuideStep = GuideReadStep | GuideFlashcardStep | GuideQuestionStep | GuideDoneStep;
+export type GuideStep =
+  | GuideReadStep
+  | GuideFlashcardStep
+  | GuideQuestionStep
+  | GuideDoneStep;
 
 export interface GuideScript {
+  /** Chapter token the walkthrough belongs to ("5", "8"); it shows on that chapter's sections. */
   chapter: string;
   title: string;
   steps: GuideStep[];
+  /** Line under the finish step's body. */
+  doneNote: string;
 }
 
 export interface GuideProgress {

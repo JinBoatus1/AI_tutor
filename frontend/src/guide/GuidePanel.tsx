@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../practice/Practice.css";
+import MathText from "../MathText";
+import { FillBlankQuestion } from "../practice/formats/FillBlankQuestion";
 import { Flashcard } from "../practice/formats/Flashcard";
 import { McqQuestion } from "../practice/formats/McqQuestion";
 import { ProofOrderQuestion } from "../practice/formats/ProofOrderQuestion";
@@ -67,7 +69,8 @@ export function GuidePanel({
 }: {
   script: GuideScript;
   textbookId: string;
-  onOpenProblems?: () => void;
+  /** The finish step's call to action, e.g. FOCS's "Open 5.3 Problems →". Omit for none. */
+  onOpenProblems?: { label: string; open: () => void };
   onViewNote?: () => void;
 }) {
   const [progress, setProgress] = useState(() => loadGuideProgress(textbookId, script.chapter));
@@ -139,7 +142,9 @@ export function GuidePanel({
 
         {step.kind === "read" ? (
           <>
-            <p className="pr-q-prompt">{step.body}</p>
+            <div className="pr-q-prompt guide-body">
+              <MathText>{step.body}</MathText>
+            </div>
             {step.bookHint ? <p className="guide-book-hint">{step.bookHint}</p> : null}
             <button type="button" className="pr-btn" onClick={advance}>
               Continue →
@@ -178,6 +183,15 @@ export function GuidePanel({
                 }}
               />
             ) : null}
+            {step.question.kind === "fill-blank" ? (
+              <FillBlankQuestion
+                key={step.question.id}
+                question={step.question}
+                onAnswered={(correct) => {
+                  if (correct) setQuestionSolved(true);
+                }}
+              />
+            ) : null}
             {step.question.kind === "spot-flaw" ? (
               <SpotFlawQuestion
                 key={step.question.id}
@@ -202,11 +216,13 @@ export function GuidePanel({
 
         {step.kind === "done" ? (
           <>
-            <p className="pr-q-prompt">{step.body}</p>
-            <p className="pr-mastered-note">Nice work — you walked through induction once.</p>
+            <div className="pr-q-prompt guide-body">
+              <MathText>{step.body}</MathText>
+            </div>
+            <p className="pr-mastered-note">{script.doneNote}</p>
             {onOpenProblems ? (
-              <button type="button" className="pr-btn" onClick={onOpenProblems}>
-                Open 5.3 Problems →
+              <button type="button" className="pr-btn" onClick={onOpenProblems.open}>
+                {onOpenProblems.label}
               </button>
             ) : null}
           </>
