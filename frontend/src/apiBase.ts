@@ -3,7 +3,9 @@
  * Use either the site origin only (`https://api.example.com`) or the same value with `/api`
  * (`https://api.example.com/api`). Both work: `apiUrl()` avoids generating `/api/api/...`.
  */
-const raw = import.meta.env.VITE_API_URL?.trim() ?? "";
+// VITE_BACKEND_URL (committed in .env.production) wins over VITE_API_URL: a VITE_API_URL set on the
+// hosting platform overrides .env files, and Vercel's still names a suspended backend it cannot edit.
+const raw = (import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_URL)?.trim() ?? "";
 /**
  * If VITE_API_URL is unset, use a relative base (""): requests go to current origin + /api/...
  * - Local dev: Vite proxies /api to the backend.
