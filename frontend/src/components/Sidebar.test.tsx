@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { MessageKey } from "../i18n/messages";
 import type { CurrentSection } from "../utils/currentSection";
@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   user: null as null | { displayName: string; email: string; photoURL: null; isAnonymous: boolean },
   currentSection: null as CurrentSection | null,
   outlineProps: [] as Record<string, unknown>[],
+  tourActive: false,
 }));
 
 vi.mock("../context/AuthContext", () => ({
@@ -34,7 +35,9 @@ vi.mock("../context/SessionBridge", () => ({
     currentSection: state.currentSection,
   }),
 }));
-vi.mock("../context/OnboardingContext", () => ({ useOnboarding: () => ({ startOnboarding: vi.fn() }) }));
+vi.mock("../context/OnboardingContext", () => ({
+  useOnboarding: () => ({ startOnboarding: vi.fn(), active: state.tourActive }),
+}));
 vi.mock("./SidebarHistory", () => ({ default: () => null }));
 vi.mock("../LearningBarPanel", () => ({
   default: (props: Record<string, unknown>) => {
@@ -59,13 +62,39 @@ afterEach(() => {
   state.user = null;
   state.currentSection = null;
   state.outlineProps = [];
+  state.tourActive = false;
+  localStorage.clear();
 });
+
+/** Click a section title in the outline, the way LearningBarPanel reports it. */
+function openSection() {
+  const open = state.outlineProps[state.outlineProps.length - 1]?.onOutlineSectionPreview as (d: unknown) => void;
+  act(() =>
+    open({ sectionTitle: "8 Likelihood Ratio Tests", path: "8", startBook: 27, endBook: 31, sectionHint: "8" }),
+  );
+}
 
 describe("Sidebar", () => {
   it("passes the bridge's current section to the outline", () => {
     state.currentSection = { bookId: "focs", title: "1.1 Modeling Epidemics", startBook: 7, endBook: 7 };
     renderSidebar();
     expect(state.outlineProps[state.outlineProps.length - 1]?.currentSection).toEqual(state.currentSection);
+  });
+
+  it("collapses when a section is opened, without saving that as the reader's preference", () => {
+    const { container } = renderSidebar();
+    const aside = container.querySelector("aside")!;
+    expect(aside).not.toHaveClass("sb--collapsed");
+    openSection();
+    expect(aside).toHaveClass("sb--collapsed");
+    expect(localStorage.getItem("sidebar-collapsed")).toBeNull();
+  });
+
+  it("stays open when a section is opened during the tour", () => {
+    state.tourActive = true;
+    const { container } = renderSidebar();
+    openSection();
+    expect(container.querySelector("aside")).not.toHaveClass("sb--collapsed");
   });
 
   it("shows the sign-in prompt above Sign in when signed out", () => {
