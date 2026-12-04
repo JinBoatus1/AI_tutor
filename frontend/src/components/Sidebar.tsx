@@ -128,16 +128,19 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const bridge = useSessionBridge();
-  const { startOnboarding } = useOnboarding();
+  const { startOnboarding, active: tourActive } = useOnboarding();
   const [studentId] = useState(() => getOrCreateStudentId());
   const onLearning = location.pathname.startsWith("/learning");
+  const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem("sidebar-collapsed") === "1");
 
   const previewSection = (detail: OutlineSectionPreviewDetail) => {
     bridge.previewSection(detail);
     if (!onLearning) navigate("/learning");
+    // Opening a section makes room for its pages. Not persisted: "sidebar-collapsed" keeps the
+    // reader's own choice for the next visit. The tour points at sidebar parts, so it stays open then.
+    if (!tourActive) setCollapsed(true);
   };
 
-  const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem("sidebar-collapsed") === "1");
   const [openProgress, setOpenProgress] = useState(() => readSidebarSectionOpen(SIDEBAR_PROGRESS_OPEN_KEY));
   const [openHistory, setOpenHistory] = useState(() => readSidebarSectionOpen(SIDEBAR_HISTORY_OPEN_KEY));
   const [progressHeight, setProgressHeight] = useState<number | null>(() => readSidebarProgressHeight());
