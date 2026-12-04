@@ -113,6 +113,7 @@
 .left-panel-topic-bar {
   flex-shrink: 0;
   display: flex;
+  flex-wrap: wrap; /* in a narrow pane the actions drop below the title instead of covering it */
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
@@ -124,10 +125,43 @@
 
 .left-panel-topic-bar-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 6px;
   flex-shrink: 0;
+  margin-left: auto;
 }
+
+/* Lesson | Lecture notes, for lectures that have a full-page lesson. */
+.reading-mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.reading-mode-switch button {
+  font: 600 0.8rem/1.3 var(--sans);
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reading-mode-switch button:hover { color: var(--ink); }
+.reading-mode-switch button[aria-pressed="true"] {
+  background: var(--sheet);
+  color: var(--teal);
+  box-shadow: var(--sh-raised);
+}
+
+/* The lesson scrolls itself (sticky header, pager), so its pane does not. */
+.lesson-pane { overflow: hidden; }
+.lesson-pane[hidden] { display: none; }
+.lesson-pane > .ls-root { flex: 1; min-height: 0; height: auto; }
 
 /* Header actions: icon + text ghost buttons. */
 .left-panel-note-btn,
@@ -518,7 +552,7 @@
 /* LAYOUT CHANGE (spec §5.3): label, serif title and meta line stack. */
 .left-panel-topic-bar-text {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 220px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

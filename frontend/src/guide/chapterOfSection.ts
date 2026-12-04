@@ -8,8 +8,12 @@ export function chapterOfSectionTitle(title: string | null | undefined): string 
   return m ? m[1] : null;
 }
 
-/** Chapter 5 induction guided walkthrough (demo) — any Ch.5 section except Problems. */
-export function isInductionGuideSection(title: string | null | undefined): boolean {
-  if (!title || isProblemsSection(title)) return false;
-  return chapterOfSectionTitle(title) === "5";
+/** The book's walkthrough for this section's chapter, or null. Problems sections keep practice mode. */
+export function guideForSection<G extends { chapter: string }>(
+  guides: readonly G[] | undefined,
+  title: string | null | undefined,
+): G | null {
+  if (!guides || !title || isProblemsSection(title)) return null;
+  const chapter = chapterOfSectionTitle(title);
+  return guides.find((g) => g.chapter === chapter) ?? null;
 }
