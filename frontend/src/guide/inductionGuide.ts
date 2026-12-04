@@ -4,6 +4,7 @@ import type { GuideScript } from "./types";
 export const INDUCTION_GUIDE: GuideScript = {
   chapter: "5",
   title: "Induction walkthrough",
+  doneNote: "Nice work — you walked through induction once.",
   steps: [
     {
       id: "g5-read",

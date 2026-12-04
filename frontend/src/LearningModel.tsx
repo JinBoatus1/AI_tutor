@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { Suspense, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import "./Chat.css";
 import { apiUrl } from "./apiBase";
@@ -27,7 +27,8 @@ import { PracticePanel } from "./practice/PracticePanel";
 import { isProblemsSection, chapterOfProblems } from "./practice/isProblemsSection";
 import { getPracticeSet } from "./data/focsPracticeSets";
 import { GuidePanel } from "./guide/GuidePanel";
-import { isInductionGuideSection } from "./guide/chapterOfSection";
+import { guideForSection } from "./guide/chapterOfSection";
+import { lessonForSection } from "./lessons/lessonForSection";
 import { getSectionNoteWithNewVocab, sectionTokenFromTitle, type BookAnchor } from "./utils/sectionNotes";
 import { pageIndexAfterReply, replyIsAboutSection, viewingBookPage } from "./utils/sectionPages";
 import { sectionTokensPreorder } from "./utils/focsSectionOrder";
@@ -488,8 +489,17 @@ export default function LearningModel() {
     : null;
   const practiceActive = Boolean(practiceChapter && getPracticeSet(textbookId, practiceChapter));
   const book = tryGetBook(textbookId);
-  const guide = book?.guides?.[0];
-  const guideActive = Boolean(guide) && isInductionGuideSection(activeSectionTitle);
+  const guide = guideForSection(book?.guides, activeSectionTitle);
+  const guideActive = Boolean(guide);
+  // A lecture with a lesson opens in Lesson mode; the title bar switches to the lecture notes and back.
+  const lesson = lessonForSection(book?.lessons, activeSectionTitle);
+  const [readingMode, setReadingMode] = useState<"lesson" | "notes">("lesson");
+  useEffect(() => setReadingMode("lesson"), [activeSectionTitle, textbookId]);
+  const lessonActive = Boolean(lesson) && readingMode === "lesson";
+  const openNotesAt = useCallback((lecturePage: number) => {
+    setReadingMode("notes");
+    setSectionPageIndex(Math.max(0, lecturePage - 1));
+  }, []);
 
   const hasLeftPanelContent = Boolean(
     practiceActive ||
@@ -1361,6 +1371,24 @@ export default function LearningModel() {
                 </span>
               </div>
               <div className="left-panel-topic-bar-actions">
+                {lesson ? (
+                  <div className="reading-mode-switch" role="group" aria-label="Reading mode">
+                    <button
+                      type="button"
+                      aria-pressed={readingMode === "lesson"}
+                      onClick={() => setReadingMode("lesson")}
+                    >
+                      Lesson
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={readingMode === "notes"}
+                      onClick={() => setReadingMode("notes")}
+                    >
+                      Lecture notes
+                    </button>
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   className="left-panel-hide-btn left-panel-hide-btn--in-bar left-panel-report-btn"
@@ -1403,7 +1431,22 @@ export default function LearningModel() {
           </div>
         )}
 
-        {practiceActive ? (
+        {lesson ? (
+          // Stays mounted while the notes are shown, so scroll position and answers survive the switch.
+          <div className="textbook-pages-pane textbook-pages-pane--full lesson-pane" hidden={!lessonActive}>
+            <Suspense
+              fallback={
+                <div className="outline-preview-status" role="status">
+                  <span className="learning-reply-status-spinner" aria-hidden />
+                  <span>Loading lesson…</span>
+                </div>
+              }
+            >
+              <lesson.Component onOpenNotes={openNotesAt} />
+            </Suspense>
+          </div>
+        ) : null}
+        {lessonActive ? null : practiceActive ? (
           <div className="textbook-note-split" ref={practiceSplit.containerRef}>
             <div
               className="textbook-note-pane"
@@ -1472,13 +1515,21 @@ export default function LearningModel() {
                 </div>
               ) : guide ? (
                 <GuidePanel
+                  key={`${textbookId}:${guide.chapter}`}
                   script={guide}
                   textbookId={textbookId}
                   onViewNote={activeSectionNote ? () => setGuideViewNote(true) : undefined}
-                  onOpenProblems={() => {
-                    const ob = book?.onboarding;
-                    if (ob) void handleOutlineSectionPreview(ob.problemsSection);
-                  }}
+                  onOpenProblems={
+                    book?.onboarding
+                      ? {
+                          label: "Open 5.3 Problems →",
+                          open: () => {
+                            const ob = book.onboarding;
+                            if (ob) void handleOutlineSectionPreview(ob.problemsSection);
+                          },
+                        }
+                      : undefined
+                  }
                 />
               ) : null}
             </div>

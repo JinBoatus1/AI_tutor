@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import focsTree from "../data/focsTree.json";
 import lathiTree from "../data/lathiTree.json";
 import ieor4709Tree from "../data/ieor4709Tree.json";
@@ -13,6 +14,7 @@ import type { OutlineSectionPreviewDetail } from "../LearningBarPanel";
 import type { SectionNote } from "../utils/sectionNotes";
 import type { PracticeSet } from "../practice/types";
 import type { GuideScript } from "../guide/types";
+import type { LessonDef } from "../lessons/types";
 import { LEARNING_CHAT_EXAMPLES } from "../learningChatExamples";
 
 export type TextbookTreeRoot = Record<string, unknown>;
@@ -47,6 +49,8 @@ export interface BookDef {
   sectionNotes: Record<string, SectionNote>;
   practiceSets: Record<string, PracticeSet>;
   guides?: GuideScript[];
+  /** Full-page lessons, one per chapter. A lecture with a lesson opens in Lesson mode. */
+  lessons?: LessonDef[];
   onboarding?: BookOnboarding;
   /** Starter prompts above the empty Learning Mode chat. A book without them shows none. */
   chatExamples?: readonly ChatExample[];
@@ -85,6 +89,13 @@ export const BOOKS: Record<string, BookDef> = {
     tree: ieor4709Tree as TextbookTreeRoot,
     sectionNotes: {},
     practiceSets: {},
+    lessons: [
+      {
+        chapter: "8",
+        title: "The likelihood ratio test",
+        Component: lazy(() => import("../lessons/lrt/LrtLesson")),
+      },
+    ],
     chatExamples: [
       {
         id: "ieor4709-mle",
