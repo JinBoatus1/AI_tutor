@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
   // Node-only; not shipped to the browser. DEV_API_ limits what loadEnv pulls in.
   const env = loadEnv(mode, process.cwd(), "DEV_API_");
   /** Same public API as frontend/.env.production; set DEV_API_PROXY_TARGET for local uvicorn only */
-  const defaultDevProxy = "https://ai-tutor-3roc.onrender.com";
+  const defaultDevProxy = "https://ai-tutor-h579.onrender.com";
   const proxyTarget = (env.DEV_API_PROXY_TARGET || defaultDevProxy).replace(
     /\/$/,
     "",
