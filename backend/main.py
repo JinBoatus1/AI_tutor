@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from api_routes import router as api_router
+from voice_call import router as voice_router
 from eval_routes import router as eval_router
 import database
 import feedback
@@ -38,6 +39,7 @@ def startup():
 
 app.include_router(api_router)
 app.include_router(eval_router)
+app.include_router(voice_router)
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _default_dist = _BACKEND_DIR.parent / "frontend" / "dist"

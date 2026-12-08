@@ -348,6 +348,7 @@ export function LessonShell({
   sections,
   onOpenNotes,
   onAskTutor,
+  onSectionChange,
 }: {
   storageKey: string;
   kicker: string;
@@ -356,6 +357,7 @@ export function LessonShell({
   sections: LessonSectionDef[];
   onOpenNotes?: (lecturePage: number) => void;
   onAskTutor?: (question: string) => void;
+  onSectionChange?: (title: string) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -411,6 +413,11 @@ export function LessonShell({
     const offset = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 96;
     root.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
   };
+
+  const currentTitle = sections[current]?.title;
+  useEffect(() => {
+    if (currentTitle) onSectionChange?.(currentTitle);
+  }, [currentTitle, onSectionChange]);
 
   const passedCount = checkIds.filter((id) => passed.has(id)).length;
   const pct = Math.round(((current + 1) / sections.length) * 100);

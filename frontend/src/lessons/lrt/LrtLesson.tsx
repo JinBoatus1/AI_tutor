@@ -31,7 +31,7 @@ export const TUTOR_QUESTION =
   "In the example after Lemma 4.1, the notes write c = k′/(μ₁ − μ₀), which seems to depend on μ₁. " +
   "Why does the final rule, reject when x̄ ≥ μ₀ + σ·z₁₋α/√n, not depend on μ₁?";
 
-export default function LrtLesson({ onOpenNotes, onAskTutor }: LessonProps) {
+export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: LessonProps) {
   const sections: LessonSectionDef[] = [
     {
       id: "question",
@@ -673,6 +673,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor }: LessonProps) {
       sections={sections}
       onOpenNotes={onOpenNotes}
       onAskTutor={onAskTutor}
+      onSectionChange={onSectionChange}
     />
   );
 }
