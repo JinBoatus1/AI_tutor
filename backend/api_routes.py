@@ -455,6 +455,8 @@ def _chat_direct_in_section(
         f"You are an AI math tutor for {_book_label}. "
         "The student is viewing a specific textbook section (reference below). "
         "Answer their question directly with a clear explanation and a short example when helpful. "
+        "When the reference below covers the question, base your answer on it and say where it comes from "
+        "(for example the lemma, example or equation), so the student can find it in their material. "
         "Never ask intake questions, never list optional sections, never say 'closest match', "
         "and never ask them to pick a chapter or section."
     )

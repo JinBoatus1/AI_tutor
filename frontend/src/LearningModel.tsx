@@ -1442,7 +1442,7 @@ export default function LearningModel() {
                 </div>
               }
             >
-              <lesson.Component onOpenNotes={openNotesAt} />
+              <lesson.Component onOpenNotes={openNotesAt} onAskTutor={handleAskChat} />
             </Suspense>
           </div>
         ) : null}

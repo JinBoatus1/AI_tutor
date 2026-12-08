@@ -3,6 +3,8 @@ import type { ComponentType, LazyExoticComponent } from "react";
 export interface LessonProps {
   /** Switch to the lecture notes at this page of the lecture (1-based). */
   onOpenNotes?: (lecturePage: number) => void;
+  /** Send a question to the tutor chat beside the lesson, which answers from this lecture's notes. */
+  onAskTutor?: (question: string) => void;
 }
 
 /** A full-page lesson for one chapter (lecture). Loaded lazily: the code downloads when it is opened. */

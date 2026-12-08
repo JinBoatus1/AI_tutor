@@ -71,6 +71,7 @@ interface LessonCtx {
   pass: (id: string) => void;
   register: (id: string) => void;
   openNotes?: (lecturePage: number) => void;
+  askTutor?: (question: string) => void;
 }
 
 const Ctx = createContext<LessonCtx | null>(null);
@@ -134,6 +135,178 @@ export function Checkpoint({ id, prompt, choices }: { id: string; prompt: ReactN
   );
 }
 
+/* --------------------------------------------------------------- practice */
+
+/** A wrong answer a student is likely to give, and what to tell them. */
+export interface PracticeMistake {
+  value: number;
+  feedback: ReactNode;
+}
+
+/** Reads "0.0987", "0,0987", "51%" or " 51 " as a number; anything else is null. */
+export function parseAnswer(raw: string): number | null {
+  const t = raw.trim().replace(/%$/, "").replace(",", ".").trim();
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+  return Number(t);
+}
+
+type PracticeState =
+  | { kind: "idle" }
+  | { kind: "unreadable" }
+  | { kind: "right" }
+  | { kind: "mistake"; feedback: ReactNode }
+  | { kind: "wrong" };
+
+/**
+ * A practice problem with a numeric answer. A recognised mistake gets its own explanation,
+ * any other wrong answer gets the hint, and the worked solution opens after a first try.
+ */
+export function PracticeProblem({
+  id,
+  label,
+  prompt,
+  unit,
+  answer,
+  tolerance,
+  mistakes = [],
+  hint,
+  solution,
+  rightFeedback,
+}: {
+  id: string;
+  label: string;
+  prompt: ReactNode;
+  unit?: string;
+  answer: number;
+  tolerance: number;
+  mistakes?: PracticeMistake[];
+  hint: ReactNode;
+  solution: ReactNode;
+  rightFeedback: ReactNode;
+}) {
+  const { passed, pass, register } = useLesson();
+  const [value, setValue] = useState("");
+  const [state, setState] = useState<PracticeState>({ kind: "idle" });
+  const [tries, setTries] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  useEffect(() => register(id), [id, register]);
+  const done = passed.has(id);
+
+  const check = () => {
+    const x = parseAnswer(value);
+    if (x === null) {
+      setState({ kind: "unreadable" });
+      return;
+    }
+    setTries((n) => n + 1);
+    if (Math.abs(x - answer) <= tolerance) {
+      setState({ kind: "right" });
+      pass(id);
+      return;
+    }
+    const m = mistakes.find((mk) => Math.abs(x - mk.value) <= tolerance);
+    setState(m ? { kind: "mistake", feedback: m.feedback } : { kind: "wrong" });
+  };
+
+  return (
+    <fieldset className={"ls-check ls-practice" + (done ? " ls-check--passed" : "")}>
+      <legend>{label}</legend>
+      <div className="ls-check-prompt">{prompt}</div>
+      <form
+        className="ls-practice-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          check();
+        }}
+      >
+        <input
+          className="ls-practice-input"
+          inputMode="decimal"
+          aria-label={`Answer to ${label}`}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="Your answer"
+        />
+        {unit ? <span className="ls-practice-unit">{unit}</span> : null}
+        <button type="submit" className="ls-practice-btn" disabled={!value.trim()}>
+          Check
+        </button>
+        {tries > 0 || done ? (
+          <button type="button" className="ls-practice-btn ls-practice-btn--quiet" onClick={() => setShowSolution((v) => !v)}>
+            {showSolution ? "Hide solution" : "Show solution"}
+          </button>
+        ) : null}
+      </form>
+      <div
+        className={
+          "ls-check-feedback" +
+          (state.kind === "right" ? " ls-practice-fb--right" : state.kind === "mistake" || state.kind === "wrong" ? " ls-practice-fb--wrong" : "")
+        }
+        aria-live="polite"
+      >
+        {state.kind === "right" ? (
+          <>
+            <strong>Correct. </strong>
+            {rightFeedback}
+          </>
+        ) : state.kind === "mistake" ? (
+          <>
+            <strong>Not quite. </strong>
+            {state.feedback}
+          </>
+        ) : state.kind === "wrong" ? (
+          <>
+            <strong>Not quite. </strong>
+            {hint}
+          </>
+        ) : state.kind === "unreadable" ? (
+          <span>Enter a number, for example 0.12.</span>
+        ) : done ? (
+          <span>Solved earlier. Try it again if you like.</span>
+        ) : (
+          <span>Work it out, then enter a number to check it.</span>
+        )}
+      </div>
+      {showSolution ? <div className="ls-practice-solution">{solution}</div> : null}
+    </fieldset>
+  );
+}
+
+/* -------------------------------------------------------------- ask tutor */
+
+/**
+ * A sample question for the tutor chat beside the lesson. The tutor answers with this
+ * lecture's notes in hand; `where` says where in the notes the answer lives.
+ */
+export function AskTutor({ question, where }: { question: string; where: ReactNode }) {
+  const { askTutor } = useLesson();
+  const [asked, setAsked] = useState(false);
+  return (
+    <div className="ls-ask">
+      <div className="ls-ask-head">Example question</div>
+      <blockquote className="ls-ask-question">{question}</blockquote>
+      <div className="ls-ask-row">
+        {askTutor ? (
+          <button
+            type="button"
+            className="ls-practice-btn"
+            onClick={() => {
+              askTutor(question);
+              setAsked(true);
+            }}
+          >
+            {asked ? "Ask again" : "Ask the tutor"}
+          </button>
+        ) : null}
+        <span className="ls-ask-status" aria-live="polite">
+          {asked ? "Sent. The answer appears in the chat panel." : null}
+        </span>
+      </div>
+      <div className="ls-ask-where">{where}</div>
+    </div>
+  );
+}
+
 /** A link that opens the lecture notes at a page of this lecture. */
 export function NotesLink({ page, children }: { page: number; children: ReactNode }) {
   const { openNotes } = useLesson();
@@ -174,6 +347,7 @@ export function LessonShell({
   intro,
   sections,
   onOpenNotes,
+  onAskTutor,
 }: {
   storageKey: string;
   kicker: string;
@@ -181,6 +355,7 @@ export function LessonShell({
   intro: ReactNode;
   sections: LessonSectionDef[];
   onOpenNotes?: (lecturePage: number) => void;
+  onAskTutor?: (question: string) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -206,7 +381,10 @@ export function LessonShell({
     (id: string) => setCheckIds((ids) => (ids.includes(id) ? ids : [...ids, id])),
     [],
   );
-  const ctx = useMemo(() => ({ passed, pass, register, openNotes: onOpenNotes }), [passed, pass, register, onOpenNotes]);
+  const ctx = useMemo(
+    () => ({ passed, pass, register, openNotes: onOpenNotes, askTutor: onAskTutor }),
+    [passed, pass, register, onOpenNotes, onAskTutor],
+  );
 
   useEffect(() => {
     const root = scrollRef.current;

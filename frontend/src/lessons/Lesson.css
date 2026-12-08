@@ -382,3 +382,67 @@
   .ls-root { scroll-behavior: auto; }
   .ls-progress-bar { transition: none; }
 }
+
+/* ---------- practice problems ---------- */
+.ls-practice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ls-practice-input {
+  font: inherit;
+  width: 9em;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  color: var(--ink);
+}
+.ls-practice-input:focus { outline: 2px solid transparent; border-color: var(--teal-edge); }
+.ls-practice-unit { color: var(--ink-3); }
+.ls-practice-btn {
+  font: inherit;
+  font-size: 0.93rem;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--teal);
+  background: var(--teal);
+  color: var(--on-teal);
+  cursor: pointer;
+}
+.ls-practice-btn:disabled { opacity: 0.5; cursor: default; }
+.ls-practice-btn--quiet { background: var(--paper); color: var(--teal); border-color: var(--rule-2); }
+.ls-practice-fb--right strong { color: var(--success); }
+.ls-practice-fb--wrong strong { color: var(--danger); }
+.ls-practice-solution {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--teal-edge);
+  background: var(--paper);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.95rem;
+}
+.ls-practice-solution ol { margin: 0.3em 0; padding-left: 1.3em; }
+
+/* ---------- ask the tutor ---------- */
+.ls-ask {
+  margin: 1.5em 0;
+  padding: 14px 18px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: 14px;
+  background: var(--sheet);
+}
+.ls-ask-head {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.ls-ask-question {
+  margin: 10px 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  font-style: italic;
+}
+.ls-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ls-ask-status { font-size: 0.9rem; color: var(--ink-3); }
+.ls-ask-where { margin-top: 12px; font-size: 0.93rem; color: var(--ink-2); }
