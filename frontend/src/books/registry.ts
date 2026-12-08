@@ -9,7 +9,9 @@ import {
   ONBOARDING_NOTE_SECTION,
   ONBOARDING_PROBLEMS_SECTION,
   ONBOARDING_INDUCTION_EXPAND_PATHS,
+  ONBOARDING_IEOR4709_LESSON_SECTION,
 } from "../onboarding/onboardingDemoSection";
+import { IEOR4709_ONBOARDING_STEPS, ONBOARDING_STEPS, type OnboardingStepDef } from "../onboarding/onboardingSteps";
 import type { OutlineSectionPreviewDetail } from "../LearningBarPanel";
 import type { SectionNote } from "../utils/sectionNotes";
 import type { PracticeSet } from "../practice/types";
@@ -23,14 +25,20 @@ export type TextbookTreeRoot = Record<string, unknown>;
 export type PracticeAnchor = { kind: "problems_section" } | { kind: "chapter" };
 
 /**
- * Sections the onboarding tour drives the student to. Book-specific by nature —
- * the FOCS tour opens "1.2 Speed Dating" and "5.3 Problems", which do not exist
- * in any other book. A book without this simply has no guided tour.
+ * The book's guided tour and the sections it drives the student to. Book-specific by
+ * nature — the FOCS tour opens "1.2 Speed Dating" and "5.3 Problems", the IEOR 4709 tour
+ * opens Lecture 8's lesson. A book without this gets the default steps, with nothing opened.
  */
 export interface BookOnboarding {
-  noteSection: OutlineSectionPreviewDetail;
-  problemsSection: OutlineSectionPreviewDetail;
-  expandPaths: string[];
+  /** The tour's steps; the default (FOCS) steps when absent. */
+  steps?: OnboardingStepDef[];
+  /** Opened by the "note" step, with its study note. */
+  noteSection?: OutlineSectionPreviewDetail;
+  /** Opened by the "problems" step, after expanding `expandPaths`. */
+  problemsSection?: OutlineSectionPreviewDetail;
+  expandPaths?: string[];
+  /** A section with a lesson, opened by the "lesson" step. */
+  lessonSection?: OutlineSectionPreviewDetail;
 }
 
 /** A starter prompt shown above the empty Learning Mode chat. */
@@ -96,6 +104,10 @@ export const BOOKS: Record<string, BookDef> = {
         Component: lazy(() => import("../lessons/lrt/LrtLesson")),
       },
     ],
+    onboarding: {
+      steps: IEOR4709_ONBOARDING_STEPS,
+      lessonSection: ONBOARDING_IEOR4709_LESSON_SECTION,
+    },
     chatExamples: [
       {
         id: "ieor4709-mle",
@@ -129,4 +141,9 @@ export function tryGetBook(id: string): BookDef | null {
 
 export function builtinBookOptions(): { id: string; linkLabel: string }[] {
   return Object.values(BOOKS).map((b) => ({ id: b.id, linkLabel: b.shortLabel }));
+}
+
+/** The tour for a book: its own steps, or the default ones. */
+export function onboardingStepsFor(id: string): OnboardingStepDef[] {
+  return tryGetBook(id)?.onboarding?.steps ?? ONBOARDING_STEPS;
 }

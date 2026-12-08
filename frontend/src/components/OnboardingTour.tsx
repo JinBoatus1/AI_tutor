@@ -2,8 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOnboarding } from "../context/OnboardingContext";
 import { useLocale } from "../i18n/LocaleContext";
-import { ONBOARDING_STEPS } from "../onboarding/onboardingSteps";
-import { emitOnboardingStep, ONBOARDING_NOTE_READY_EVENT, ONBOARDING_PROBLEMS_READY_EVENT } from "../onboarding/onboardingStorage";
+import {
+  emitOnboardingStep,
+  ONBOARDING_LESSON_READY_EVENT,
+  ONBOARDING_NOTE_READY_EVENT,
+  ONBOARDING_PROBLEMS_READY_EVENT,
+} from "../onboarding/onboardingStorage";
 import "./OnboardingTour.css";
 
 const SPOTLIGHT_PAD = 10;
@@ -73,20 +77,15 @@ function computeTooltipPos(
 }
 
 export default function OnboardingTour() {
-  const { active, stepIndex, stepCount, nextStep, skipOnboarding } = useOnboarding();
+  const { active, steps, stepIndex, stepCount, nextStep, skipOnboarding } = useOnboarding();
   const { t } = useLocale();
-  const step = ONBOARDING_STEPS[stepIndex];
+  const step = steps[stepIndex];
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<TooltipPos | null>(null);
 
   const measure = useCallback(() => {
     if (!active || !step) return;
-    const targets =
-      step.id === "note"
-        ? ["section-note-panel", "section-note"]
-        : step.id === "problems"
-          ? ["learning-progress", "chapter-practice"]
-          : [step.target];
+    const targets = [step.target, ...(step.fallbackTargets ?? [])];
     for (const id of targets) {
       const el = document.querySelector(`[data-onboarding="${id}"]`);
       if (el) {
@@ -103,14 +102,13 @@ export default function OnboardingTour() {
     if (step) emitOnboardingStep(step.id);
     const t1 = window.setTimeout(measure, 80);
     const t2 = window.setTimeout(measure, 360);
-    const t3 =
-      step.id === "note" || step.id === "problems" ? window.setTimeout(measure, 900) : undefined;
-    const t4 =
-      step.id === "note" || step.id === "problems" ? window.setTimeout(measure, 1800) : undefined;
+    const t3 = step.slow ? window.setTimeout(measure, 900) : undefined;
+    const t4 = step.slow ? window.setTimeout(measure, 1800) : undefined;
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     window.addEventListener(ONBOARDING_NOTE_READY_EVENT, measure);
     window.addEventListener(ONBOARDING_PROBLEMS_READY_EVENT, measure);
+    window.addEventListener(ONBOARDING_LESSON_READY_EVENT, measure);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -120,6 +118,7 @@ export default function OnboardingTour() {
       window.removeEventListener("scroll", measure, true);
       window.removeEventListener(ONBOARDING_NOTE_READY_EVENT, measure);
       window.removeEventListener(ONBOARDING_PROBLEMS_READY_EVENT, measure);
+      window.removeEventListener(ONBOARDING_LESSON_READY_EVENT, measure);
     };
   }, [active, measure, stepIndex]);
 

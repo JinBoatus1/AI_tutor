@@ -22,8 +22,8 @@ describe("book registry", () => {
     expect(Object.keys(b.sectionNotes).length).toBeGreaterThan(0);
     expect(b.practiceAnchor).toEqual({ kind: "problems_section" });
     expect(b.guides?.length).toBeGreaterThan(0);
-    expect(b.onboarding?.noteSection.sectionTitle).toBe("1.2 Speed Dating");
-    expect(b.onboarding?.problemsSection.sectionTitle).toBe("5.3 Problems");
+    expect(b.onboarding?.noteSection?.sectionTitle).toBe("1.2 Speed Dating");
+    expect(b.onboarding?.problemsSection?.sectionTitle).toBe("5.3 Problems");
   });
 
   it("falls back to the default book for an unknown id", () => {

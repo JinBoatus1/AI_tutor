@@ -22,3 +22,12 @@ export const ONBOARDING_PROBLEMS_SECTION: OutlineSectionPreviewDetail = {
   endBook: 70,
   sectionHint: "5.3",
 };
+
+/** Lecture 8 of IEOR 4709, opened by the tour's "lesson" step (it has a full-page lesson). */
+export const ONBOARDING_IEOR4709_LESSON_SECTION: OutlineSectionPreviewDetail = {
+  sectionTitle: "8 Likelihood Ratio Tests",
+  path: "8 Likelihood Ratio Tests",
+  startBook: 27,
+  endBook: 31,
+  sectionHint: "8",
+};

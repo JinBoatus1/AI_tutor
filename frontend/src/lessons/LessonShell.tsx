@@ -209,7 +209,7 @@ export function PracticeProblem({
   };
 
   return (
-    <fieldset className={"ls-check ls-practice" + (done ? " ls-check--passed" : "")}>
+    <fieldset className={"ls-check ls-practice" + (done ? " ls-check--passed" : "")} data-onboarding="lesson-practice">
       <legend>{label}</legend>
       <div className="ls-check-prompt">{prompt}</div>
       <form
@@ -282,7 +282,7 @@ export function AskTutor({ question, where }: { question: string; where: ReactNo
   const { askTutor } = useLesson();
   const [asked, setAsked] = useState(false);
   return (
-    <div className="ls-ask">
+    <div className="ls-ask" data-onboarding="lesson-ask">
       <div className="ls-ask-head">Example question</div>
       <blockquote className="ls-ask-question">{question}</blockquote>
       <div className="ls-ask-row">
@@ -439,7 +439,7 @@ export function LessonShell({
           <p className="ls-kicker">{kicker}</p>
           <h1 className="ls-title">{title}</h1>
           <div className="ls-intro">{intro}</div>
-          <nav className="ls-toc" aria-label="Lesson sections">
+          <nav className="ls-toc" aria-label="Lesson sections" data-onboarding="lesson-toc">
             {sections.map((s, i) => (
               <button
                 key={s.id}
