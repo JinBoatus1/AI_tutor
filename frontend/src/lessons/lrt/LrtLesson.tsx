@@ -1,4 +1,16 @@
-import { Callout, Checkpoint, Eq, Figure, LessonShell, M, NotesLink, type LessonSectionDef } from "../LessonShell";
+import {
+  AskTutor,
+  Callout,
+  Checkpoint,
+  Eq,
+  Figure,
+  LessonShell,
+  M,
+  NotesLink,
+  PracticeProblem,
+  type LessonSectionDef,
+} from "../LessonShell";
+import type { LessonProps } from "../types";
 import {
   BudgetFigure,
   DiscoveriesFigure,
@@ -14,7 +26,12 @@ import figure1 from "./lecture8-figure1.png";
  * IEOR 4709 Lecture 8 as a full-page lesson: the likelihood ratio test, told through one
  * question — is a stock's mean daily return zero? Every number is checked in lrtLesson.test.ts.
  */
-export default function LrtLesson({ onOpenNotes }: { onOpenNotes?: (lecturePage: number) => void }) {
+/** The question the "Ask the tutor" section sends; the notes answer it on pages 4–5. */
+export const TUTOR_QUESTION =
+  "In the example after Lemma 4.1, the notes write c = k′/(μ₁ − μ₀), which seems to depend on μ₁. " +
+  "Why does the final rule, reject when x̄ ≥ μ₀ + σ·z₁₋α/√n, not depend on μ₁?";
+
+export default function LrtLesson({ onOpenNotes, onAskTutor }: LessonProps) {
   const sections: LessonSectionDef[] = [
     {
       id: "question",
@@ -415,6 +432,191 @@ export default function LrtLesson({ onOpenNotes }: { onOpenNotes?: (lecturePage:
       ),
     },
     {
+      id: "practice",
+      title: "Practice: a second strategy",
+      body: (
+        <>
+          <p>
+            Now try it on your own numbers. A different strategy is noisier, <M>{"\\sigma = 1.2\\%"}</M> a day (known), and has a
+            longer record: <M>{"n = 400"}</M> days with an average of <M>{"\\bar x = 0.09\\%"}</M>. As before, test
+          </p>
+          <Eq>{"H_0:\\ \\mu = 0 \\qquad\\text{versus}\\qquad H_1:\\ \\mu = 0.1 \\qquad\\text{at } \\alpha = 5\\%."}</Eq>
+          <PracticeProblem
+            id="lrt-p1"
+            label="Practice 1 · The threshold"
+            prompt={
+              <>
+                What is the threshold <M>{"c"}</M> of the most powerful 5% test, "reject when <M>{"\\bar x \\ge c"}</M>"? Give it in
+                percent, to three decimals.
+              </>
+            }
+            unit="%"
+            answer={0.0987}
+            tolerance={0.0015}
+            mistakes={[
+              {
+                value: 0.1176,
+                feedback: "That uses z₀.₉₇₅ = 1.96, the two-sided cut-off. H₁ lies on one side only, so the test is one-sided: use z₀.₉₅ = 1.645.",
+              },
+              {
+                value: 0.0822,
+                feedback: "That uses σ = 1%, from the lesson's example. This strategy has σ = 1.2%.",
+              },
+              {
+                value: 0.1645,
+                feedback: "That is the lesson's threshold, for σ = 1% and n = 100. Recompute σ/√n for this strategy.",
+              },
+              {
+                value: 0.0013,
+                feedback: "It looks like you started from μ₁ (0.1 − 0.0987). The threshold comes from H₀ alone: c = μ₀ + z₀.₉₅·σ/√n.",
+              },
+              {
+                value: 0.0049,
+                feedback: "You divided σ by n instead of √n. The standard error of x̄ is σ/√n = 1.2/20.",
+              },
+              {
+                value: 1.974,
+                feedback: "That is z₀.₉₅·σ, the spread of a single day. The test is on the average, whose spread is σ/√n.",
+              },
+            ]}
+            hint={
+              <>
+                Under <M>{"H_0"}</M>, <M>{"\\bar X \\sim N(0, \\sigma^2/n)"}</M>. Find <M>{"c"}</M> with{" "}
+                <M>{"P_0(\\bar X \\ge c) = 5\\%"}</M>, as in section 5.
+              </>
+            }
+            rightFeedback={
+              <>
+                <M>{"c = 1.645 \\times 1.2/\\sqrt{400} \\approx 0.0987\\%"}</M>. A longer record lowers the bar, a noisier strategy
+                raises it.
+              </>
+            }
+            solution={
+              <ol>
+                <li>
+                  Standard error: <M>{"\\sigma/\\sqrt n = 1.2/\\sqrt{400} = 0.06"}</M>.
+                </li>
+                <li>
+                  Size condition under <M>{"H_0"}</M>: <M>{"P_0(\\bar X \\ge c) = 0.05 \\Rightarrow c = 0 + z_{0.95} \\times 0.06"}</M>.
+                </li>
+                <li>
+                  <M>{"c = 1.645 \\times 0.06 \\approx 0.0987\\%"}</M>. <M>{"\\mu_1"}</M> plays no part (
+                  <NotesLink page={5}>notes, page 5</NotesLink>).
+                </li>
+              </ol>
+            }
+          />
+          <Checkpoint
+            id="lrt-p1-decision"
+            prompt={
+              <>
+                With <M>{"\\bar x = 0.09\\%"}</M> and your threshold, what does the test say?
+              </>
+            }
+            choices={[
+              {
+                text: "Reject H₀: the edge is real",
+                feedback: "0.09 is below c ≈ 0.0987, so the data do not land in the rejection region.",
+              },
+              {
+                text: "Do not reject H₀",
+                correct: true,
+                feedback: "0.09 < 0.0987. But remember Trap 1: that is not evidence that μ = 0. Practice 2 shows why.",
+              },
+              {
+                text: "Accept H₀: the strategy has no edge",
+                feedback: "A test never accepts H₀. It can only fail to find enough evidence against it.",
+              },
+            ]}
+          />
+          <PracticeProblem
+            id="lrt-p2"
+            label="Practice 2 · The power"
+            prompt={
+              <>
+                Suppose the strategy really does earn <M>{"\\mu = 0.1\\%"}</M> a day. How likely is this test to reject{" "}
+                <M>{"H_0"}</M>, that is, what is its power? Give it in percent.
+              </>
+            }
+            unit="%"
+            answer={50.9}
+            tolerance={1.5}
+            mistakes={[
+              {
+                value: 49.1,
+                feedback: "That is β, the chance of missing the edge. Power is 1 − β.",
+              },
+              {
+                value: 5,
+                feedback: "That is α, the false-alarm rate when μ = 0. Power is computed in the world where μ = 0.1.",
+              },
+              {
+                value: 38.5,
+                feedback: "That uses the two-sided threshold 0.1176. With the one-sided c ≈ 0.0987 the power is higher.",
+              },
+              {
+                value: 26,
+                feedback: "That is the power in the lesson's example. Here σ/√n = 0.06 and c ≈ 0.0987.",
+              },
+              {
+                value: 0.51,
+                feedback: "Right idea, wrong units: give the power in percent (0.51 is 51%).",
+              },
+            ]}
+            hint={
+              <>
+                Under <M>{"H_1"}</M>, <M>{"\\bar X \\sim N(0.1, 0.06^2)"}</M>. Standardise <M>{"P_{0.1}(\\bar X \\ge c)"}</M>, as in
+                section 7.
+              </>
+            }
+            rightFeedback={
+              <>
+                About 51%: a coin flip. The true mean 0.1 sits almost exactly on the threshold, so half the time <M>{"\\bar x"}</M>{" "}
+                lands below it. Failing to reject here says very little.
+              </>
+            }
+            solution={
+              <ol>
+                <li>
+                  <M>{"1 - \\beta = P_{0.1}(\\bar X \\ge 0.0987) = P\\!\\left(Z \\ge \\frac{0.0987 - 0.1}{0.06}\\right) = P(Z \\ge -0.02)"}</M>.
+                </li>
+                <li>
+                  <M>{"P(Z \\ge -0.02) = \\Phi(0.02) \\approx 0.509"}</M>, so the power is about <strong>51%</strong>.
+                </li>
+                <li>
+                  For 80% power you would need <M>{"n = \\big((1.645 + 0.842)\\times 1.2 / 0.1\\big)^2 \\approx 891"}</M> days.
+                </li>
+              </ol>
+            }
+          />
+        </>
+      ),
+    },
+    {
+      id: "ask",
+      title: "Ask the tutor about the notes",
+      body: (
+        <>
+          <p>
+            The chat panel beside this lesson is a tutor that answers with Lecture 8's notes in hand. When a step in the notes
+            does not click, ask about that step in your own words. Here is a question a student might ask after reading the
+            example on <NotesLink page={4}>pages 4–5</NotesLink>:
+          </p>
+          <AskTutor
+            question={TUTOR_QUESTION}
+            where={
+              <>
+                <strong>Where the notes answer it:</strong> the example after Lemma 4.1 (
+                <NotesLink page={5}>notes, page 5</NotesLink>). <M>{"\\mu_1"}</M> only fixes the direction of the inequality; then{" "}
+                <M>{"c"}</M> is chosen from <M>{"P_{\\mu_0}(\\bar X \\ge c) = \\alpha"}</M>, which involves <M>{"H_0"}</M> alone. Check
+                the tutor's answer against that page, and against section 5 of this lesson.
+              </>
+            }
+          />
+        </>
+      ),
+    },
+    {
       id: "next",
       title: "Where this goes next",
       body: (
@@ -465,11 +667,12 @@ export default function LrtLesson({ onOpenNotes }: { onOpenNotes?: (lecturePage:
       intro={
         <p>
           How do you decide whether a trading edge is real? This lesson builds the best possible test for that question from
-          scratch, with one worked example, interactive figures and a quick check at the end of each section.
+          scratch, with one worked example, interactive figures, a quick check at the end of each section, two practice problems and an example question for the tutor.
         </p>
       }
       sections={sections}
       onOpenNotes={onOpenNotes}
+      onAskTutor={onAskTutor}
     />
   );
 }
