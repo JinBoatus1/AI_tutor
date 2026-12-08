@@ -1,8 +1,17 @@
 const DONE_PREFIX = "ai_tutor_onboarding_done";
 
-export function onboardingStorageKey(userUid: string | null, guestStudentId: string): string {
-  if (userUid) return `${DONE_PREFIX}_${userUid}`;
-  return `${DONE_PREFIX}_guest_${guestStudentId}`;
+/**
+ * Where "this tour was seen" is kept, per account (or guest) and per tour. `tourBookId` is
+ * the book whose own tour it is; the default tour (FOCS and books without their own) keeps
+ * the original key, so people who finished it are not shown it again.
+ */
+export function onboardingStorageKey(
+  userUid: string | null,
+  guestStudentId: string,
+  tourBookId: string | null = null,
+): string {
+  const base = userUid ? `${DONE_PREFIX}_${userUid}` : `${DONE_PREFIX}_guest_${guestStudentId}`;
+  return tourBookId ? `${base}__${tourBookId}` : base;
 }
 
 export function readOnboardingDone(key: string): boolean {
@@ -43,6 +52,12 @@ export const ONBOARDING_PROBLEMS_READY_EVENT = "ai-tutor-onboarding-problems-rea
 
 export function emitOnboardingProblemsReady(): void {
   window.dispatchEvent(new Event(ONBOARDING_PROBLEMS_READY_EVENT));
+}
+
+export const ONBOARDING_LESSON_READY_EVENT = "ai-tutor-onboarding-lesson-ready";
+
+export function emitOnboardingLessonReady(): void {
+  window.dispatchEvent(new Event(ONBOARDING_LESSON_READY_EVENT));
 }
 
 export const ONBOARDING_EXPAND_PATHS_EVENT = "ai-tutor-onboarding-expand-paths";

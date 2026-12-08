@@ -335,6 +335,24 @@ const EN = {
   "onboarding.profileDesc": "Replay the Learning Mode walkthrough anytime.",
   "onboarding.restart": "Restart tour",
   "onboarding.restartShort": "Tour",
+  "onboarding.lecturesTitle": "Lectures",
+  "onboarding.lecturesBody":
+    "All 27 lectures of the course. Click a lecture to open its notes in the center, and mark lectures learned as you go.",
+  "onboarding.lessonTitle": "Interactive lesson",
+  "onboarding.lessonBody":
+    "Lecture 8 opens as a full-page lesson on the likelihood ratio test: one worked example, interactive figures and a quick check in each section.",
+  "onboarding.readingModeTitle": "Lesson or lecture notes",
+  "onboarding.readingModeBody":
+    "Switch to the original lecture notes at any time. Links in the lesson jump to the matching page of the notes.",
+  "onboarding.lessonPracticeTitle": "Practice with feedback",
+  "onboarding.lessonPracticeBody":
+    "Enter your answer and check it. Common mistakes get their own explanation, and a worked solution opens after your first try.",
+  "onboarding.lessonAskTitle": "Ask about the notes",
+  "onboarding.lessonAskBody":
+    "Send this example question to the tutor, or ask your own. The tutor answers with the lecture's notes in hand.",
+  "onboarding.courseChatTitle": "Let's start — ask a question",
+  "onboarding.courseChatBody":
+    "Type any question about the course below. With a lecture open, the tutor answers from that lecture's notes.",
 
   "chat.placeholder": "Ask a math question…",
   "chat.newQuestion": "Start a new session",
@@ -717,6 +735,18 @@ const ZH: Record<MessageKey, string> = {
   "onboarding.profileDesc": "可随时重新查看 Learning Mode 功能介绍。",
   "onboarding.restart": "重新开始引导",
   "onboarding.restartShort": "引导",
+  "onboarding.lecturesTitle": "课程讲义",
+  "onboarding.lecturesBody": "本课程全部 27 讲。点击某一讲，在中间打开对应讲义；学完可以标记为已学。",
+  "onboarding.lessonTitle": "互动课程",
+  "onboarding.lessonBody": "第 8 讲会打开一整页的似然比检验课程：一个贯穿始终的例子、可交互的图，每节末尾有小测。",
+  "onboarding.readingModeTitle": "课程 / 讲义切换",
+  "onboarding.readingModeBody": "随时切换回原始讲义。课程中的链接会直接跳到讲义的对应页。",
+  "onboarding.lessonPracticeTitle": "带反馈的练习",
+  "onboarding.lessonPracticeBody": "输入答案并检查。常见错误会有针对性的解释，第一次尝试后可以查看完整解答。",
+  "onboarding.lessonAskTitle": "围绕讲义提问",
+  "onboarding.lessonAskBody": "把这个示例问题发给 tutor，或者问你自己的问题。tutor 会结合本讲讲义来回答。",
+  "onboarding.courseChatTitle": "开始提问吧",
+  "onboarding.courseChatBody": "在下方输入任何关于课程的问题。打开某一讲时，tutor 会根据该讲讲义回答。",
 
   "chat.placeholder": "输入数学问题…",
   "chat.newQuestion": "开始新会话",
@@ -1111,6 +1141,24 @@ const ES: Record<MessageKey, string> = {
   "onboarding.profileDesc": "Vuelve a ver la guía de Learning Mode cuando quieras.",
   "onboarding.restart": "Reiniciar tour",
   "onboarding.restartShort": "Tour",
+  "onboarding.lecturesTitle": "Clases",
+  "onboarding.lecturesBody":
+    "Las 27 clases del curso. Haz clic en una clase para abrir sus apuntes en el centro y marca las clases aprendidas.",
+  "onboarding.lessonTitle": "Lección interactiva",
+  "onboarding.lessonBody":
+    "La clase 8 se abre como una lección completa sobre la prueba de razón de verosimilitud: un ejemplo resuelto, figuras interactivas y una pregunta rápida en cada sección.",
+  "onboarding.readingModeTitle": "Lección o apuntes",
+  "onboarding.readingModeBody":
+    "Cambia a los apuntes originales cuando quieras. Los enlaces de la lección llevan a la página correspondiente de los apuntes.",
+  "onboarding.lessonPracticeTitle": "Práctica con retroalimentación",
+  "onboarding.lessonPracticeBody":
+    "Escribe tu respuesta y compruébala. Los errores comunes tienen su propia explicación, y la solución completa se abre tras el primer intento.",
+  "onboarding.lessonAskTitle": "Pregunta sobre los apuntes",
+  "onboarding.lessonAskBody":
+    "Envía esta pregunta de ejemplo al tutor, o haz la tuya. El tutor responde con los apuntes de la clase.",
+  "onboarding.courseChatTitle": "Empecemos: haz una pregunta",
+  "onboarding.courseChatBody":
+    "Escribe abajo cualquier pregunta sobre el curso. Con una clase abierta, el tutor responde a partir de sus apuntes.",
 
   "chat.placeholder": "Haz una pregunta de matemáticas…",
   "chat.newQuestion": "Iniciar una sesión nueva",

@@ -41,8 +41,10 @@ import {
   emitOnboardingNoteReady,
   emitOnboardingProblemsReady,
   emitOnboardingExpandPaths,
+  emitOnboardingLessonReady,
   ONBOARDING_FINISHED_EVENT,
 } from "./onboarding/onboardingStorage";
+import { LESSON_STEP_SCROLL_TARGETS } from "./onboarding/onboardingSteps";
 import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
 
 /** Left textbook panel width as % of layout (matches state rightPanelWidth). */
@@ -1115,20 +1117,40 @@ export default function LearningModel() {
       const stepId = (e as CustomEvent<{ stepId?: string }>).detail?.stepId;
       const onboarding = book?.onboarding;
       if (!onboarding) return;
-      if (stepId === "note") {
+      const lessonTarget = stepId ? LESSON_STEP_SCROLL_TARGETS[stepId] : undefined;
+      if (lessonTarget && onboarding.lessonSection) {
+        const lessonSection = onboarding.lessonSection;
         void (async () => {
-          await handleOutlineSectionPreview(onboarding.noteSection);
+          const find = () => document.querySelector<HTMLElement>(`[data-onboarding="${lessonTarget}"]`);
+          if (!document.querySelector('[data-onboarding="lesson-toc"]')) {
+            await handleOutlineSectionPreview(lessonSection);
+          }
+          setReadingMode("lesson");
+          // The lesson loads lazily: wait for the part to appear, then bring it into view.
+          for (let i = 0; i < 30 && !find(); i++) await new Promise((r) => window.setTimeout(r, 100));
+          window.setTimeout(() => {
+            find()?.scrollIntoView({ block: "center", behavior: "instant" });
+            emitOnboardingLessonReady();
+          }, 50);
+        })();
+        return;
+      }
+      if (stepId === "note" && onboarding.noteSection) {
+        const noteSection = onboarding.noteSection;
+        void (async () => {
+          await handleOutlineSectionPreview(noteSection);
           window.setTimeout(() => {
             sectionNoteToggle.setOpen(true);
             emitOnboardingNoteReady();
           }, 0);
         })();
-      } else if (stepId === "problems") {
+      } else if (stepId === "problems" && onboarding.problemsSection) {
+        const problemsSection = onboarding.problemsSection;
         sectionNoteToggle.setOpen(false);
         setPracticeViewNote(false);
-        emitOnboardingExpandPaths(onboarding.expandPaths);
+        emitOnboardingExpandPaths(onboarding.expandPaths ?? []);
         void (async () => {
-          await handleOutlineSectionPreview(onboarding.problemsSection);
+          await handleOutlineSectionPreview(problemsSection);
           emitOnboardingProblemsReady();
         })();
       }
@@ -1372,7 +1394,7 @@ export default function LearningModel() {
               </div>
               <div className="left-panel-topic-bar-actions">
                 {lesson ? (
-                  <div className="reading-mode-switch" role="group" aria-label="Reading mode">
+                  <div className="reading-mode-switch" role="group" aria-label="Reading mode" data-onboarding="reading-mode">
                     <button
                       type="button"
                       aria-pressed={readingMode === "lesson"}
@@ -1520,12 +1542,12 @@ export default function LearningModel() {
                   textbookId={textbookId}
                   onViewNote={activeSectionNote ? () => setGuideViewNote(true) : undefined}
                   onOpenProblems={
-                    book?.onboarding
+                    book?.onboarding?.problemsSection
                       ? {
                           label: "Open 5.3 Problems →",
                           open: () => {
-                            const ob = book.onboarding;
-                            if (ob) void handleOutlineSectionPreview(ob.problemsSection);
+                            const section = book.onboarding?.problemsSection;
+                            if (section) void handleOutlineSectionPreview(section);
                           },
                         }
                       : undefined
