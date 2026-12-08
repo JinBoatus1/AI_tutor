@@ -46,6 +46,9 @@ import {
 } from "./onboarding/onboardingStorage";
 import { LESSON_STEP_SCROLL_TARGETS } from "./onboarding/onboardingSteps";
 import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
+import { VoiceCallBar, VoiceCallButton } from "./voice/VoiceCall";
+import { useVoiceCall } from "./voice/useVoiceCall";
+import type { CallHandlers } from "./voice/realtimeCall";
 
 /** Left textbook panel width as % of layout (matches state rightPanelWidth). */
 const TEXTBOOK_PANEL_MIN_PCT = 15;
@@ -142,7 +145,7 @@ const EyeOffIcon = (
 
 export default function LearningModel() {
   const location = useLocation();
-  const { t, chatLanguageSuffix } = useLocale();
+  const { t, chatLanguageSuffix, locale } = useLocale();
   const [studentId] = useState<string>(() => getOrCreateStudentId());
   const { token } = useAuth();
   const { openFeedback, registerPageContext } = useFeedback();
@@ -496,6 +499,8 @@ export default function LearningModel() {
   // A lecture with a lesson opens in Lesson mode; the title bar switches to the lecture notes and back.
   const lesson = lessonForSection(book?.lessons, activeSectionTitle);
   const [readingMode, setReadingMode] = useState<"lesson" | "notes">("lesson");
+  // The part of the lesson on screen, so a voice call knows what the student is looking at.
+  const [lessonPart, setLessonPart] = useState<string | null>(null);
   useEffect(() => setReadingMode("lesson"), [activeSectionTitle, textbookId]);
   const lessonActive = Boolean(lesson) && readingMode === "lesson";
   const openNotesAt = useCallback((lecturePage: number) => {
@@ -793,6 +798,57 @@ export default function LearningModel() {
     },
     [chatCollapsed, expandChatPanel, sendChatMessage]
   );
+
+  // ============================
+  // VOICE CALL — a live, interruptible conversation; transcripts land in the chat
+  // ============================
+  const voiceHandlers = useMemo<Pick<CallHandlers, "onTranscript" | "onDropLine">>(
+    () => ({
+      onTranscript: (line) =>
+        setMessages((prev) => {
+          const msg = { sender: line.role === "student" ? "user" : "ai", text: line.text, voiceId: line.id };
+          const i = prev.findIndex((m) => m.voiceId === line.id);
+          if (i < 0) return [...prev, msg];
+          const next = [...prev];
+          next[i] = msg;
+          return next;
+        }),
+      onDropLine: (id) => setMessages((prev) => prev.filter((m) => m.voiceId !== id)),
+    }),
+    []
+  );
+  const voice = useVoiceCall(voiceHandlers, (body) =>
+    fetch(apiUrl("/api/voice/call"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    })
+  );
+  const voiceSectionHint =
+    dataMatchedTopic?.sectionHint ?? (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
+  const startVoiceCall = () => {
+    if (chatCollapsed) expandChatPanel();
+    voice.start({
+      textbookId,
+      sectionHint: voiceSectionHint || null,
+      lessonSection: lessonActive ? lessonPart : null,
+      locale,
+    });
+  };
+  // Keep the tutor up to date as the student moves around during a call.
+  const voiceActiveRef = useRef(false);
+  voiceActiveRef.current = voice.active;
+  const sendVoiceContext = voice.sendContext;
+  useEffect(() => {
+    if (voiceActiveRef.current && dataMatchedTopic?.name) {
+      sendVoiceContext(`The student opened the section "${dataMatchedTopic.name}".`);
+    }
+  }, [dataMatchedTopic?.name, sendVoiceContext]);
+  useEffect(() => {
+    if (voiceActiveRef.current && lessonActive && lessonPart) {
+      sendVoiceContext(`In the interactive lesson, the student is now on the part "${lessonPart}".`);
+    }
+  }, [lessonPart, lessonActive, sendVoiceContext]);
 
   const handleJumpToBook = useCallback(
     async (anchor: BookAnchor, highlightLabel: string) => {
@@ -1464,7 +1520,7 @@ export default function LearningModel() {
                 </div>
               }
             >
-              <lesson.Component onOpenNotes={openNotesAt} onAskTutor={handleAskChat} />
+              <lesson.Component onOpenNotes={openNotesAt} onAskTutor={handleAskChat} onSectionChange={setLessonPart} />
             </Suspense>
           </div>
         ) : null}
@@ -1794,7 +1850,9 @@ export default function LearningModel() {
           }}
         />
         <div className="learning-input-shell" data-onboarding="chat-input">
+          <VoiceCallBar call={voice} />
           <div className="input-row">
+            <VoiceCallButton call={voice} onStart={startVoiceCall} disabled={isAwaitingReply} />
             <button
               type="button"
               className="input-icon-btn"

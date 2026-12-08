@@ -5,6 +5,8 @@ export interface LessonProps {
   onOpenNotes?: (lecturePage: number) => void;
   /** Send a question to the tutor chat beside the lesson, which answers from this lecture's notes. */
   onAskTutor?: (question: string) => void;
+  /** The title of the lesson part now on screen. */
+  onSectionChange?: (title: string) => void;
 }
 
 /** A full-page lesson for one chapter (lecture). Loaded lazily: the code downloads when it is opened. */

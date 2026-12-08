@@ -1,0 +1,61 @@
+/* ---------- live voice call strip (tutor box) ---------- */
+.voice-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--teal-edge);
+  border-radius: 12px;
+  background: var(--teal-tint);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.voice-bar--error {
+  border-color: var(--danger);
+  background: var(--danger-tint);
+  flex-wrap: wrap;
+}
+.voice-bar-label { flex: 1 1 auto; font-weight: 600; }
+.voice-bar-detail { flex-basis: 100%; font-size: 0.82rem; color: var(--ink-3); }
+.voice-bar-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--rule-2);
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+}
+.voice-bar-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.voice-bar-btn[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
+.voice-bar-btn--end { border-color: var(--danger); background: var(--danger); color: var(--on-teal); }
+
+/* Three bars that move with what the tutor is doing. */
+.voice-bar-orb { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+.voice-bar-orb span {
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--teal);
+}
+.voice-bar--speaking .voice-bar-orb span { animation: voice-bounce 0.9s ease-in-out infinite; }
+.voice-bar--user-speaking .voice-bar-orb span { animation: voice-bounce 0.6s ease-in-out infinite; }
+.voice-bar--thinking .voice-bar-orb span,
+.voice-bar--connecting .voice-bar-orb span { animation: voice-pulse 1.2s ease-in-out infinite; }
+.voice-bar-orb span:nth-child(2) { animation-delay: 0.15s; }
+.voice-bar-orb span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes voice-bounce {
+  0%, 100% { height: 6px; }
+  50% { height: 18px; }
+}
+@keyframes voice-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar-orb span { animation: none !important; }
+}
+
+.voice-call-btn--active { color: var(--danger); }
