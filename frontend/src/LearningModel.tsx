@@ -49,6 +49,7 @@ import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
 import { VoiceCallBar, VoiceCallButton } from "./voice/VoiceCall";
 import { useVoiceCall } from "./voice/useVoiceCall";
 import type { CallHandlers } from "./voice/realtimeCall";
+import { useBlockStrayFileDrops, useFileDrop } from "./chat/fileDrop";
 
 /** Left textbook panel width as % of layout (matches state rightPanelWidth). */
 const TEXTBOOK_PANEL_MIN_PCT = 15;
@@ -619,6 +620,38 @@ export default function LearningModel() {
       }
     }
   }, [t]);
+
+  /** Attach chosen or dropped files: PDFs replace the PDF attachment, images are added; others are ignored. */
+  const attachFiles = useCallback(
+    (files: File[]) => {
+      files.forEach((file) => {
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        if (isPdf) {
+          if (file.size > MAX_PDF_UPLOAD_BYTES) {
+            alert(t("learning.pdfTooLarge", { max: String(MAX_PDF_UPLOAD_BYTES / (1024 * 1024)) }));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result as string;
+            if (dataUrl) setPdfAttachment({ name: file.name, dataUrl });
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result as string;
+          if (dataUrl) setAttachedImages((prev) => [...prev, dataUrl]);
+        };
+        reader.readAsDataURL(file);
+      });
+    },
+    [t],
+  );
+  const { isDragging: isDraggingFile, dropHandlers } = useFileDrop(attachFiles);
+  useBlockStrayFileDrops();
 
   /** On paste, attach images from the clipboard if present. */
   const handlePaste = useCallback((e: React.ClipboardEvent) => {
@@ -1674,7 +1707,13 @@ export default function LearningModel() {
             : { flex: "1 1 100%", minWidth: 0 }
         }
         onPaste={handlePaste}
+        {...dropHandlers}
       >
+        {isDraggingFile && (
+          <div className="chat-drop-overlay" aria-hidden>
+            <span className="chat-drop-overlay-text">{t("learning.dropFiles")}</span>
+          </div>
+        )}
         {hasLeftPanelContent && !leftPanelOpen && (
           <div className="chat-panel-header-row">
             <button
@@ -1821,31 +1860,7 @@ export default function LearningModel() {
           onChange={(e) => {
             const files = e.target.files;
             if (!files?.length) return;
-            Array.from(files).forEach((file) => {
-              const isPdf =
-                file.type === "application/pdf" ||
-                file.name.toLowerCase().endsWith(".pdf");
-              if (isPdf) {
-                if (file.size > MAX_PDF_UPLOAD_BYTES) {
-                  alert(t("learning.pdfTooLarge", { max: String(MAX_PDF_UPLOAD_BYTES / (1024 * 1024)) }));
-                  return;
-                }
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const dataUrl = reader.result as string;
-                  if (dataUrl) setPdfAttachment({ name: file.name, dataUrl });
-                };
-                reader.readAsDataURL(file);
-                return;
-              }
-              if (!file.type.startsWith("image/")) return;
-              const reader = new FileReader();
-              reader.onload = () => {
-                const dataUrl = reader.result as string;
-                if (dataUrl) setAttachedImages((prev) => [...prev, dataUrl]);
-              };
-              reader.readAsDataURL(file);
-            });
+            attachFiles(Array.from(files));
             e.target.value = "";
           }}
         />

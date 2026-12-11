@@ -20,6 +20,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  position: relative; /* anchors the drop overlay */
   border: 1px solid var(--rule);
   padding: 10px 16px;
   border-radius: var(--r2);
@@ -1601,4 +1602,25 @@
 .learning-send-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Files dragged over the tutor panel: a dashed drop zone over the whole panel. */
+.chat-drop-overlay {
+  position: absolute;
+  inset: 6px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--teal);
+  border-radius: var(--r2);
+  background: var(--teal-tint);
+  pointer-events: none;
+}
+
+.chat-drop-overlay-text {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teal);
 }
