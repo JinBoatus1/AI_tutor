@@ -3,8 +3,8 @@ import { BOOKS, DEFAULT_BOOK_ID, isBuiltinBook, getBook, tryGetBook, builtinBook
 import { getPracticeSet } from "../data/focsPracticeSets";
 
 describe("book registry", () => {
-  it("has focs as the default builtin", () => {
-    expect(DEFAULT_BOOK_ID).toBe("focs");
+  it("has ieor4709 as the default builtin", () => {
+    expect(DEFAULT_BOOK_ID).toBe("ieor4709");
     expect(isBuiltinBook("focs")).toBe(true);
     expect(isBuiltinBook("user_abcd1234")).toBe(false);
     expect(isBuiltinBook("nope")).toBe(false);
@@ -27,7 +27,7 @@ describe("book registry", () => {
   });
 
   it("falls back to the default book for an unknown id", () => {
-    expect(getBook("nope").id).toBe("focs");
+    expect(getBook("nope").id).toBe("ieor4709");
   });
 
   it("tryGetBook does not fall back — an uploaded book id is not the default book", () => {
@@ -35,7 +35,7 @@ describe("book registry", () => {
     expect(tryGetBook("user_abcd1234")).toBeNull();
     expect(tryGetBook("nope")).toBeNull();
     // getBook keeps its documented fallback; the two must differ for an unregistered id.
-    expect(getBook("user_abcd1234").id).toBe("focs");
+    expect(getBook("user_abcd1234").id).toBe("ieor4709");
   });
 
   it("registers Lathi as the second builtin with no practice, notes or tour yet", () => {

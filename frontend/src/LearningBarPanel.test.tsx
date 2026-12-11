@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { MessageKey } from "./i18n/messages";
@@ -65,6 +65,10 @@ describe("outline current section", () => {
 });
 
 describe("outline current section in the FOCS book", () => {
+  // IEOR 4709 is the default course, so pick FOCS explicitly.
+  beforeEach(() => localStorage.setItem("ai_tutor_selected_textbook_id", "focs"));
+  afterEach(() => localStorage.removeItem("ai_tutor_selected_textbook_id"));
+
   // FOCS has sibling sections on one page (1.2 and 1.3 are both p. 8), so a page range alone cannot pick one.
   it.each([
     ["1.2 Speed Dating", 8, 8],

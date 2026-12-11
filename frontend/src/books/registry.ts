@@ -64,7 +64,7 @@ export interface BookDef {
   chatExamples?: readonly ChatExample[];
 }
 
-export const DEFAULT_BOOK_ID = "focs";
+export const DEFAULT_BOOK_ID = "ieor4709";
 
 export const BOOKS: Record<string, BookDef> = {
   focs: {

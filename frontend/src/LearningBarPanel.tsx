@@ -24,6 +24,7 @@ import {
 import { useLocale } from "./i18n/LocaleContext";
 import { currentOutlinePath, type CurrentSection, type OutlineNodeRef } from "./utils/currentSection";
 import { ONBOARDING_EXPAND_PATHS_EVENT } from "./onboarding/onboardingStorage";
+import { DEFAULT_BOOK_ID } from "./books/registry";
 
 type FocsNode = Record<string, unknown>;
 
@@ -323,7 +324,7 @@ export default function LearningBarPanel({
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [bookOptions, setBookOptions] = useState(() => readTextbookOptionList());
   const [selectedTextbookId, setSelectedTextbookId] = useState<string>(() => readSelectedTextbookId());
-  const [outlineTree, setOutlineTree] = useState<FocsNode>(() => getTextbookTree("focs") as FocsNode);
+  const [outlineTree, setOutlineTree] = useState<FocsNode>(() => getTextbookTree(readSelectedTextbookId()) as FocsNode);
   const [bookPickerOpen, setBookPickerOpen] = useState(false);
   const bookBtnRef = useRef<HTMLButtonElement>(null);
   const bookPopoverRef = useRef<HTMLDivElement>(null);
@@ -353,11 +354,11 @@ export default function LearningBarPanel({
     if (!token) {
       resetServerTextbookSessionForLogout();
       if (isValidUploadedTextbookId(readSelectedTextbookId())) {
-        writeSelectedTextbookId("focs");
+        writeSelectedTextbookId(DEFAULT_BOOK_ID);
       }
       setBookOptions(readTextbookOptionList());
       setSelectedTextbookId(readSelectedTextbookId());
-      setOutlineTree(getTextbookTree("focs") as FocsNode);
+      setOutlineTree(getTextbookTree(readSelectedTextbookId()) as FocsNode);
       return;
     }
     let cancelled = false;

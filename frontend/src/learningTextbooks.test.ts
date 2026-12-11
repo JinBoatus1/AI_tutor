@@ -25,15 +25,15 @@ describe("learningTextbooks", () => {
     ]);
   });
 
-  it("defaults to focs and round-trips a builtin selection", () => {
-    expect(readSelectedTextbookId()).toBe("focs");
+  it("defaults to ieor4709 and round-trips a builtin selection", () => {
+    expect(readSelectedTextbookId()).toBe("ieor4709");
     writeSelectedTextbookId("focs");
     expect(readSelectedTextbookId()).toBe("focs");
   });
 
   it("rejects a bogus stored id", () => {
     localStorage.setItem("ai_tutor_selected_textbook_id", "bogus");
-    expect(readSelectedTextbookId()).toBe("focs");
+    expect(readSelectedTextbookId()).toBe("ieor4709");
   });
 
   it("serves a bundled tree for a builtin and an empty one otherwise", () => {
@@ -110,7 +110,7 @@ describe("server catalog filtering", () => {
     expect(readSelectedTextbookId()).toBe("user_abcd1234");
     mockServerTextbooks([{ id: "focs" }]);          // the upload is gone
     await fetchTextbookOptionsFromServer("tok");
-    expect(readSelectedTextbookId()).toBe("focs");
+    expect(readSelectedTextbookId()).toBe("ieor4709");
   });
 
   it("never resets a selected builtin", async () => {
@@ -128,7 +128,7 @@ describe("logout", () => {
   it("drops a selected upload but leaves a selected builtin alone", () => {
     writeSelectedTextbookId("user_abcd1234");
     resetServerTextbookSessionForLogout();
-    expect(readSelectedTextbookId()).toBe("focs");
+    expect(readSelectedTextbookId()).toBe("ieor4709");
 
     writeSelectedTextbookId("focs");
     resetServerTextbookSessionForLogout();
