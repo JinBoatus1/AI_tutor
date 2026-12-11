@@ -56,6 +56,7 @@ describe("book registry", () => {
       { id: "focs", linkLabel: "FOCS" },
       { id: "lathi", linkLabel: "Signals" },
       { id: "ieor4709", linkLabel: "IEOR 4709" },
+      { id: "elen4810", linkLabel: "DSP" },
     ]);
   });
 
@@ -70,5 +71,21 @@ describe("book registry", () => {
     expect(c.practiceAnchor).toEqual({ kind: "chapter" });
     expect(Object.keys(c.tree)[0]).toBe("1 Overview");
     expect(Object.keys(c.tree)).toHaveLength(27);
+  });
+
+  it("registers the ELEN 4810 DSP slides as 10 lectures covering every page once", () => {
+    const c = BOOKS.elen4810;
+    expect(c.shortLabel).toBe("DSP");
+    expect(c.practiceAnchor).toEqual({ kind: "chapter" });
+    const lectures = Object.keys(c.tree);
+    expect(lectures).toHaveLength(10);
+    expect(lectures[0]).toBe("1 Course Foundations, Discrete-Time Signals, Discrete-Time Systems");
+    let next = 1;
+    for (const title of lectures) {
+      const r = (c.tree[title] as { _range: { start: number; end: number } })._range;
+      expect(r.start, title).toBe(next);
+      expect(r.end, title).toBeGreaterThanOrEqual(r.start);
+      next = r.end + 1;
+    }
   });
 });

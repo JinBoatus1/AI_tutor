@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import focsTree from "../data/focsTree.json";
 import lathiTree from "../data/lathiTree.json";
+import elen4810Tree from "../data/elen4810Tree.json";
 import ieor4709Tree from "../data/ieor4709Tree.json";
 import { FOCS_SECTION_NOTES } from "../data/focsSectionNotes";
 import { FOCS_PRACTICE_SETS } from "../data/practice/focsSets";
@@ -118,6 +119,26 @@ export const BOOKS: Record<string, BookDef> = {
         id: "ieor4709-ar1",
         label: "When is an AR(1) model stationary?",
         sendText: "When is an AR(1) model stationary?",
+      },
+    ],
+  },
+  elen4810: {
+    id: "elen4810",
+    shortLabel: "DSP",
+    practiceAnchor: { kind: "chapter" },
+    tree: elen4810Tree as TextbookTreeRoot,
+    sectionNotes: {},
+    practiceSets: {},
+    chatExamples: [
+      {
+        id: "elen4810-lti",
+        label: "What makes a discrete-time system LTI?",
+        sendText: "What makes a discrete-time system linear and time-invariant?",
+      },
+      {
+        id: "elen4810-convolution",
+        label: "How do I compute a discrete-time convolution?",
+        sendText: "How do I compute the convolution of two discrete-time signals?",
       },
     ],
   },

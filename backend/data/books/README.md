@@ -53,3 +53,13 @@ lecture 1. From `backend/`:
 
     python -m book_pipeline.ieor4709    # writes data/books/ieor4709/book.pdf and outline.json
     cd ../frontend && npm run sync-focs  # copies the outline into src/data/ieor4709Tree.json
+
+## ELEN E4810 (Jajamovich DSP slides)
+
+No textbook: the course is the after-class slide decks (`lecture_NN_afterTheClass.pdf`, the
+material covered in class) merged into one `book.pdf` (`pdf_page_offset` 0). The decks are not
+committed; download them from the course Drive into one folder. The outline is one entry per
+lecture, named after the top-level bookmarks of its deck. From `backend/`:
+
+    python -m book_pipeline.elen4810 <slides dir>   # writes data/books/elen4810/book.pdf and outline.json
+    cd ../frontend && npm run sync-focs              # copies the outline into src/data/elen4810Tree.json
