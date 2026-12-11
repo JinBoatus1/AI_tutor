@@ -1293,6 +1293,32 @@ export default function LearningModel() {
     [textbookZoomPct]
   );
 
+  const pageCount = referenceSectionPages?.length ?? 0;
+  const goPrevPage = useCallback(() => setSectionPageIndex((i) => Math.max(0, i - 1)), []);
+  const goNextPage = useCallback(
+    () => setSectionPageIndex((i) => Math.min(Math.max(0, pageCount - 1), i + 1)),
+    [pageCount],
+  );
+
+  // Left/right arrow keys flip pages too, unless the student is typing or another control has the keys.
+  useEffect(() => {
+    if (pageCount < 2) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest("[role='slider']"))) return;
+      // Only while the pages are on screen (not behind a lesson, practice or a collapsed panel).
+      const stage = document.querySelector<HTMLElement>(".reference-page-stage");
+      if (!stage || stage.offsetParent === null) return;
+      e.preventDefault();
+      if (e.key === "ArrowLeft") goPrevPage();
+      else goNextPage();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pageCount, goPrevPage, goNextPage]);
+
   const textbookZoomNav = (
     <div className="section-pages-zoom" role="group" aria-label={t("learning.textbookZoom")}>
       <button
@@ -1340,6 +1366,35 @@ export default function LearningModel() {
       ) : null}
 
       {(referenceSectionPages?.length || referencePageSnippets?.length || referencePageImage) && (
+        <div className="reference-page-stage">
+        {pageCount > 1 && (
+          <>
+            <button
+              type="button"
+              className="page-flip-arrow page-flip-arrow--prev"
+              disabled={sectionPageIndex <= 0}
+              onClick={goPrevPage}
+              aria-label={t("learning.prevPage")}
+              title={t("learning.prevPage")}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="page-flip-arrow page-flip-arrow--next"
+              disabled={sectionPageIndex >= pageCount - 1}
+              onClick={goNextPage}
+              aria-label={t("learning.nextPage")}
+              title={t("learning.nextPage")}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        )}
         <div
           ref={textbookPan.ref}
           className={`reference-page-box reference-page-sidebar${textbookPan.grabbing ? " reference-page-sidebar--grabbing" : ""}`}
@@ -1353,7 +1408,7 @@ export default function LearningModel() {
                 <button
                   type="button"
                   disabled={sectionPageIndex <= 0}
-                  onClick={() => setSectionPageIndex((i) => Math.max(0, i - 1))}
+                  onClick={goPrevPage}
                   aria-label={t("learning.prevPage")}
                 >
                   {t("learning.prev")}
@@ -1367,11 +1422,7 @@ export default function LearningModel() {
                 <button
                   type="button"
                   disabled={sectionPageIndex >= referenceSectionPages.length - 1}
-                  onClick={() =>
-                    setSectionPageIndex((i) =>
-                      Math.min(referenceSectionPages.length - 1, i + 1)
-                    )
-                  }
+                  onClick={goNextPage}
                   aria-label={t("learning.nextPage")}
                 >
                   {t("learning.next")}
@@ -1438,6 +1489,7 @@ export default function LearningModel() {
               />
             </div>
           ) : null}
+        </div>
         </div>
       )}
     </>

@@ -26,19 +26,17 @@
 }
 .sb-toggle svg { width: 20px; height: 20px; }
 .sb-toggle:hover { background: var(--track); color: var(--ink); }
-.sb-brand {
-  display: flex; align-items: center; gap: 10px; cursor: pointer; background: transparent; border: 0; padding: 0;
-  min-width: 0; overflow: hidden;
+.sb-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+/* Collapsed rail: the menu button grows a small caption so it is clear how to reopen the sidebar. */
+.sb--collapsed .sb-toggle {
+  width: 60px; height: auto; flex: 0 0 auto; padding: 6px 2px; gap: 3px;
+  border-color: var(--teal-edge); background: var(--teal-tint); color: var(--teal);
 }
-.sb-brand-mark {
-  width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 8px;
-  background: var(--teal-fill); border: 1px solid var(--teal-fill);
-  color: var(--on-teal); font-family: Georgia, var(--serif); font-size: 19px; line-height: 1;
+.sb--collapsed .sb-toggle:hover { background: var(--teal-tint); border-color: var(--teal); }
+.sb-toggle-hint {
+  font-family: var(--sans); font-size: 10px; font-weight: 600; line-height: 1.15; text-align: center;
+  white-space: normal;
 }
-.sb-brand-name {
-  font-family: var(--sans); font-weight: 600; font-size: 1.12rem; color: var(--ink); white-space: nowrap;
-}
-.sb-brand { flex: 1 1 auto; }
 .sb-tour-btn {
   margin-left: auto;
   flex: 0 0 auto;
@@ -291,7 +289,6 @@
 .sb-feedback { margin-bottom: 8px; }
 
 /* ---- collapsed (icon rail) ---- */
-.sb--collapsed .sb-brand-name,
 .sb--collapsed .sb-group-label,
 .sb--collapsed .sb-link-label,
 .sb--collapsed .sb-caret,
@@ -301,7 +298,6 @@
 .sb--collapsed .sb-signin-prompt,
 .sb--collapsed .sb-tour-label { display: none; }
 .sb--collapsed .sb-top { flex-direction: column; gap: 10px; padding: 14px 0 10px; }
-.sb--collapsed .sb-brand { justify-content: center; flex: 0 0 auto; }
 .sb--collapsed .sb-tour-btn { margin-left: 0; padding: 8px; }
 .sb--collapsed .sb-shell { padding: 8px 10px; }
 .sb--collapsed .sb-link, .sb--collapsed .sb-section-head, .sb--collapsed .sb-signin { justify-content: center; padding: 11px 0; gap: 0; }
@@ -319,7 +315,6 @@
 
 @media (max-width: 760px) {
   .sb { --sb-w: var(--sb-w-collapsed); }
-  .sb:not(.sb--collapsed) .sb-brand-name,
   .sb:not(.sb--collapsed) .sb-group-label,
   .sb:not(.sb--collapsed) .sb-link-label,
   .sb:not(.sb--collapsed) .sb-caret,

@@ -54,6 +54,9 @@ const EN = {
   "theme.night": "Night",
 
   "sidebar.workspace": "Workspace",
+  "sidebar.expand": "Expand sidebar",
+  "sidebar.collapse": "Collapse sidebar",
+  "sidebar.expandHint": "Click to expand",
   "sidebar.study": "Study",
   "sidebar.learningMode": "Learning Mode",
   "sidebar.grades": "Grades",
@@ -478,6 +481,9 @@ const ZH: Record<MessageKey, string> = {
   "theme.night": "夜读",
 
   "sidebar.workspace": "工作区",
+  "sidebar.expand": "展开侧边栏",
+  "sidebar.collapse": "收起侧边栏",
+  "sidebar.expandHint": "点击展开",
   "sidebar.study": "学习",
   "sidebar.learningMode": "学习模式",
   "sidebar.grades": "成绩",
@@ -888,6 +894,9 @@ const ES: Record<MessageKey, string> = {
   "theme.night": "Noche",
 
   "sidebar.workspace": "Espacio de trabajo",
+  "sidebar.expand": "Expandir barra lateral",
+  "sidebar.collapse": "Contraer barra lateral",
+  "sidebar.expandHint": "Clic para expandir",
   "sidebar.study": "Estudio",
   "sidebar.learningMode": "Modo de aprendizaje",
   "sidebar.grades": "Calificaciones",

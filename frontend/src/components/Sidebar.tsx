@@ -294,12 +294,15 @@ export default function Sidebar() {
   return (
     <aside className={`sb${collapsed ? " sb--collapsed" : ""}`} aria-label="Main navigation">
       <div className="sb-top">
-        <button className="sb-toggle" onClick={toggleCollapsed} title="Toggle sidebar" aria-label="Toggle sidebar">
+        <button
+          className="sb-toggle"
+          onClick={toggleCollapsed}
+          title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          aria-expanded={!collapsed}
+        >
           {I.menu}
-        </button>
-        <button className="sb-brand" onClick={() => navigate("/")} title="AI Tutor">
-          <span className="sb-brand-mark">∑</span>
-          <span className="sb-brand-name">AI Tutor</span>
+          {collapsed && <span className="sb-toggle-hint">{t("sidebar.expandHint")}</span>}
         </button>
         <button
           type="button"

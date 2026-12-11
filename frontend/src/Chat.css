@@ -286,6 +286,59 @@
   flex: 1;
 }
 
+/* Non-scrolling frame around the page viewer, so the flip arrows stay put while the page scrolls. */
+.reference-page-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Page-flip arrows at the left and right edges: faint until the pointer is over the pages. */
+.page-flip-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--ink-2);
+  box-shadow: var(--sh-float);
+  cursor: pointer;
+  opacity: 0.28;
+  transition: opacity 0.18s, background 0.15s, color 0.15s;
+}
+.page-flip-arrow--prev { left: 10px; }
+.page-flip-arrow--next { right: 10px; }
+.page-flip-arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reference-page-stage:hover .page-flip-arrow { opacity: 0.75; }
+.reference-page-stage .page-flip-arrow:hover,
+.page-flip-arrow:focus-visible {
+  opacity: 1;
+  color: var(--teal);
+}
+.page-flip-arrow:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.page-flip-arrow:disabled,
+.reference-page-stage:hover .page-flip-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .left-panel-section-note {
   flex: 1;
   min-height: 0;
