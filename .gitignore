@@ -157,10 +157,12 @@ backend/*.sqlite3
 backend/test_output.txt
 
 # Book PDFs are copyrighted and this repository is public: each builtin's book.pdf is fetched
-# from private storage at build time (backend/data/books/README.md). FOCS's PDF is the one
-# committed exception. .part files are interrupted downloads; .build/ holds build reports.
+# from private storage at build time (backend/data/books/README.md). The exceptions are
+# committed: FOCS, and the IEOR 4709 and ELEN 4810 lecture notes. .part files are interrupted downloads; .build/ holds build reports.
 backend/data/books/*/book.pdf
 !backend/data/books/focs/book.pdf
+!backend/data/books/ieor4709/book.pdf
+!backend/data/books/elen4810/book.pdf
 backend/data/books/*/.book.pdf.*.part
 backend/data/books/*/.build/
 

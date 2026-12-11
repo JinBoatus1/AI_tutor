@@ -1,0 +1,62 @@
+{
+  "1 Course Foundations, Discrete-Time Signals, Discrete-Time Systems": {
+    "_range": {
+      "start": 1,
+      "end": 33
+    }
+  },
+  "2 Discrete-Time Systems, Sequence Operations for System Analysis, LTI Systems, Properties of Linear Time-Invariant Systems": {
+    "_range": {
+      "start": 34,
+      "end": 70
+    }
+  },
+  "3 Frequency-Domain Representation of Discrete-Time Signals and Systems, Linear Constant-Coefficient Difference Equations": {
+    "_range": {
+      "start": 71,
+      "end": 113
+    }
+  },
+  "4 Representation of Sequences by Fourier Transforms": {
+    "_range": {
+      "start": 114,
+      "end": 145
+    }
+  },
+  "5 Representation of Sequences by Fourier Transforms, Symmetry Properties of the Fourier Transform, Fourier Transform Theorems": {
+    "_range": {
+      "start": 146,
+      "end": 189
+    }
+  },
+  "6 Periodic Sampling, Frequency-Domain Representation of Sampling": {
+    "_range": {
+      "start": 190,
+      "end": 229
+    }
+  },
+  "7 The discrete Fourier transform, Discrete Fourier Series, Properties of the DFS, From DFS to DFT": {
+    "_range": {
+      "start": 230,
+      "end": 256
+    }
+  },
+  "8 From DFS to DFT, DFT properties, Linear convolution using the DFT, Decimation-in-time FFT algorithms": {
+    "_range": {
+      "start": 257,
+      "end": 308
+    }
+  },
+  "9 Completing the decimation-in-time FFT, Fourier analysis of finite records": {
+    "_range": {
+      "start": 309,
+      "end": 337
+    }
+  },
+  "10 The time-dependent Fourier transform, Filter bank interpretation, The effect of the window, Sampling the time-frequency representation, Overlap-add reconstruction, Processing short-time spectra, The z-transform and region of convergence": {
+    "_range": {
+      "start": 338,
+      "end": 383
+    }
+  }
+}

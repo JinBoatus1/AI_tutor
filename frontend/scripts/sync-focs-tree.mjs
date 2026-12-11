@@ -13,7 +13,12 @@ const repoRoot = path.join(frontendRoot, "..");
 const booksDir = path.join(repoRoot, "backend", "data", "books");
 
 /** book id -> bundled tree filename (kept explicit so imports stay greppable). */
-const TREE_FILE = { focs: "focsTree.json", ieor4709: "ieor4709Tree.json", lathi: "lathiTree.json" };
+const TREE_FILE = {
+  elen4810: "elen4810Tree.json",
+  focs: "focsTree.json",
+  ieor4709: "ieor4709Tree.json",
+  lathi: "lathiTree.json",
+};
 
 if (!fs.existsSync(booksDir)) {
   console.error("Books directory not found:", booksDir);
