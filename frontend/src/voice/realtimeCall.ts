@@ -14,8 +14,13 @@ export type CallContext = {
   textbookId: string;
   sectionHint: string | null;
   lessonSection: string | null;
+  /** What the student has attached and not sent yet ("a PDF named hw7.pdf"); the voice cannot see it. */
+  attachmentNote?: string | null;
   locale: string;
 };
+
+/** The tutor asked to run a tool (e.g. write_in_chat); `args` is its JSON arguments string. */
+export type ToolCall = { callId: string; name: string; args: string };
 
 export type CallHandlers = {
   onState: (s: CallState, detail?: string) => void;
@@ -23,6 +28,8 @@ export type CallHandlers = {
   onTranscript: (line: { id: string; role: "student" | "tutor"; text: string; final: boolean }) => void;
   /** A student line that turned out to be empty (noise). */
   onDropLine?: (id: string) => void;
+  /** The tutor called a tool; answer with RealtimeCall.sendToolResult. */
+  onToolCall?: (call: ToolCall) => void;
 };
 
 export type ServerEvent = { type: string; [k: string]: unknown };
@@ -107,6 +114,14 @@ export class CallEventReducer {
         // Over WebRTC the audio may still be playing; output_audio_buffer.stopped ends it.
         if (!this.tutorSpeaking) this.h.onState("listening");
         break;
+      case "response.output_item.done": {
+        // A finished function call carries its name, call id and full arguments.
+        const item = ev.item as { type?: string; call_id?: string; name?: string; arguments?: string } | undefined;
+        if (item?.type === "function_call" && item.call_id) {
+          this.h.onToolCall?.({ callId: item.call_id, name: String(item.name ?? ""), args: String(item.arguments ?? "{}") });
+        }
+        break;
+      }
       case "error": {
         const err = ev.error as { message?: string } | undefined;
         console.warn("[Voice] server error", ev);
@@ -184,6 +199,7 @@ export class RealtimeCall {
         textbook_id: ctx.textbookId,
         section_hint: ctx.sectionHint,
         lesson_section: ctx.lessonSection,
+        attachment_note: ctx.attachmentNote ?? null,
         locale: ctx.locale,
       });
       const data = (await resp.json().catch(() => ({}))) as { sdp?: string; detail?: string };
@@ -210,6 +226,12 @@ export class RealtimeCall {
         content: [{ type: "input_text", text: `[Context update, not spoken by the student: ${note}]` }],
       },
     });
+  }
+
+  /** Return a tool's result to the tutor and let it speak about it. */
+  sendToolResult(callId: string, output: string): void {
+    this.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output } });
+    this.send({ type: "response.create" });
   }
 
   setMuted(muted: boolean): void {

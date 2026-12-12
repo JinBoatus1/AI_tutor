@@ -103,3 +103,26 @@ def test_network_failure_becomes_a_502(monkeypatch):
     monkeypatch.setattr(vc.httpx, "post", boom)
     r = TestClient(app).post("/api/voice/call", json={"sdp": OFFER})
     assert r.status_code == 502
+
+
+def test_session_offers_the_write_in_chat_tool():
+    cfg = vc.session_config("hi")
+    assert cfg["tool_choice"] == "auto"
+    (tool,) = cfg["tools"]
+    assert tool["name"] == "write_in_chat"
+    assert tool["parameters"]["required"] == ["question"]
+
+
+def test_instructions_hand_full_solutions_and_attachments_to_the_chat():
+    text = vc.build_instructions(
+        book_label="DSP",
+        section_name=None,
+        notes_text="",
+        lesson_section=None,
+        locale="en",
+        attachment_note="a PDF named hw7.pdf",
+    )
+    assert "write_in_chat" in text
+    assert "full solution" in text
+    assert "a PDF named hw7.pdf" in text
+    assert "cannot see" in text

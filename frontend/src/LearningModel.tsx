@@ -48,7 +48,7 @@ import { LESSON_STEP_SCROLL_TARGETS } from "./onboarding/onboardingSteps";
 import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
 import { VoiceCallBar, VoiceCallButton } from "./voice/VoiceCall";
 import { useVoiceCall } from "./voice/useVoiceCall";
-import type { CallHandlers } from "./voice/realtimeCall";
+import type { CallHandlers, ToolCall } from "./voice/realtimeCall";
 import { useBlockStrayFileDrops, useFileDrop } from "./chat/fileDrop";
 
 /** Left textbook panel width as % of layout (matches state rightPanelWidth). */
@@ -109,6 +109,14 @@ function readChatCollapsed(): boolean {
 
 /** Client-side cap for chat PDF attach; keep in line with backend MAX_USER_PDF_MB (default 100). */
 const MAX_PDF_UPLOAD_BYTES = 100 * 1024 * 1024;
+
+/** "a PDF named hw7.pdf and 2 images", for the voice tutor; null when nothing is attached. */
+function describeAttachments(pdfName: string | null, imageCount: number): string | null {
+  const parts: string[] = [];
+  if (pdfName) parts.push(`a PDF named ${pdfName}`);
+  if (imageCount) parts.push(imageCount === 1 ? "an image" : `${imageCount} images`);
+  return parts.length ? parts.join(" and ") : null;
+}
 
 /** Size of a base64 data URL's payload, for the attachment card ("2.4 MB"). */
 function formatDataUrlSize(dataUrl: string): string {
@@ -844,7 +852,33 @@ export default function LearningModel() {
   // ============================
   // VOICE CALL — a live, interruptible conversation; transcripts land in the chat
   // ============================
-  const voiceHandlers = useMemo<Pick<CallHandlers, "onTranscript" | "onDropLine">>(
+  // The voice tutor hands full solutions / attachment questions to the written tutor (write_in_chat).
+  const handleSendRef = useRef<typeof handleSend | null>(null);
+  const voiceToolResultRef = useRef<(callId: string, output: string) => void>(() => {});
+  const handleVoiceToolCall = useCallback(
+    async (call: ToolCall) => {
+      const reply = (output: object) => voiceToolResultRef.current(call.callId, JSON.stringify(output));
+      if (call.name !== "write_in_chat") return reply({ error: `Unknown tool ${call.name}.` });
+      let question = "";
+      try {
+        question = String((JSON.parse(call.args) as { question?: unknown }).question ?? "").trim();
+      } catch {
+        /* malformed arguments: treated as empty */
+      }
+      if (!question) return reply({ status: "not_written", reason: "No question was given." });
+      const answer = await handleSendRef.current?.(question, { display: t("voice.writtenRequest", { question }) });
+      if (!answer) {
+        return reply({
+          status: "not_written",
+          reason: "The written tutor is busy with another answer or could not answer. Ask the student to try again.",
+        });
+      }
+      reply({ status: "shown_in_chat", answer: answer.slice(0, 4000) });
+    },
+    [t]
+  );
+
+  const voiceHandlers = useMemo<Pick<CallHandlers, "onTranscript" | "onDropLine" | "onToolCall">>(
     () => ({
       onTranscript: (line) =>
         setMessages((prev) => {
@@ -856,8 +890,9 @@ export default function LearningModel() {
           return next;
         }),
       onDropLine: (id) => setMessages((prev) => prev.filter((m) => m.voiceId !== id)),
+      onToolCall: (call) => void handleVoiceToolCall(call),
     }),
-    []
+    [handleVoiceToolCall]
   );
   const voice = useVoiceCall(voiceHandlers, (body) =>
     fetch(apiUrl("/api/voice/call"), {
@@ -866,6 +901,7 @@ export default function LearningModel() {
       body: JSON.stringify(body),
     })
   );
+  voiceToolResultRef.current = voice.sendToolResult;
   const voiceSectionHint =
     dataMatchedTopic?.sectionHint ?? (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
   const startVoiceCall = () => {
@@ -874,6 +910,7 @@ export default function LearningModel() {
       textbookId,
       sectionHint: voiceSectionHint || null,
       lessonSection: lessonActive ? lessonPart : null,
+      attachmentNote: describeAttachments(pdfAttachment?.name ?? null, attachedImages.length),
       locale,
     });
   };
@@ -886,6 +923,13 @@ export default function LearningModel() {
       sendVoiceContext(`The student opened the section "${dataMatchedTopic.name}".`);
     }
   }, [dataMatchedTopic?.name, sendVoiceContext]);
+  // Tell the voice tutor when the student attaches something mid-call (it cannot see the file).
+  const attachmentNote = describeAttachments(pdfAttachment?.name ?? null, attachedImages.length);
+  useEffect(() => {
+    if (voiceActiveRef.current && attachmentNote) {
+      sendVoiceContext(`The student attached ${attachmentNote}. You cannot see it; use write_in_chat for it.`);
+    }
+  }, [attachmentNote, sendVoiceContext]);
   useEffect(() => {
     if (voiceActiveRef.current && lessonActive && lessonPart) {
       sendVoiceContext(`In the interactive lesson, the student is now on the part "${lessonPart}".`);
@@ -937,7 +981,12 @@ export default function LearningModel() {
     });
   }, [referenceSectionPages, dataMatchedTopic]);
 
-  const handleSend = async (textOverride?: string) => {
+  /**
+   * Send the typed (or given) question, with any attachments, to the written tutor.
+   * Resolves to the reply text once it is shown, or nothing if it was not sent or failed.
+   * `display` replaces the text shown in the student's bubble (used for voice hand-offs).
+   */
+  const handleSend = async (textOverride?: string, opts?: { display?: string }) => {
     const userText = (textOverride ?? input).trim();
     const hasImages = attachedImages.length > 0;
     const pdfSnapshot = pdfAttachment;
@@ -947,6 +996,7 @@ export default function LearningModel() {
     setOutlinePreviewError(null);
 
     const displayMessage =
+      opts?.display ||
       userText ||
       (hasPdf ? `(PDF: ${pdfSnapshot!.name})` : "") ||
       (hasImages ? "(image)" : "") ||
@@ -970,6 +1020,7 @@ export default function LearningModel() {
         )
       : undefined;
 
+    let writtenReply: string | null = null;
     let data:
       | {
           matched_topic?: any;
@@ -1074,6 +1125,7 @@ export default function LearningModel() {
       } else {
         addAIMessage(`${reply}\n\nConfidence: ${conf}/100`);
       }
+      writtenReply = data.reply ? reply : null;
 
       if (curriculumTree && data?.matched_topic) {
         matchCurriculum(userText || displayMessage);
@@ -1088,7 +1140,9 @@ export default function LearningModel() {
     } finally {
       setIsAwaitingReply(false);
     }
+    return writtenReply;
   };
+  handleSendRef.current = handleSend;
 
   // ============================
   // MATCH CURRICULUM SECTION
