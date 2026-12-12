@@ -15,6 +15,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from deps import clamp_int_0_100, create_chat_completion
+import deps
+import conversation_memory as cm
 import builtin_books as bb
 import learning_resources as lr
 import student_bar_store as sbs
@@ -104,6 +106,9 @@ def run_tutor_with_optional_memory_tool(
     memory_addr: Optional[str],
     mem: Any,
     enable_memory_tool: bool,
+    extra_tools: Optional[List[dict]] = None,
+    tool_handlers: Optional[dict] = None,
+    temperature: Optional[float] = None,
 ) -> str:
     """
     若 enable_memory_tool 且 mem/addr 有效，则注册 get_subtopic_memory_full，
@@ -114,8 +119,12 @@ def run_tutor_with_optional_memory_tool(
             "model": "gpt-5.2",
             "messages": messages,
         }
-        if enable_memory_tool and mem is not None and memory_addr:
-            kwargs["tools"] = MEMORY_TOOL_DEFS
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+        tools = list(MEMORY_TOOL_DEFS) if (enable_memory_tool and mem is not None and memory_addr) else []
+        tools += list(extra_tools or [])
+        if tools:
+            kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
             kwargs["parallel_tool_calls"] = False
         resp = create_chat_completion(**kwargs)
@@ -142,7 +151,17 @@ def run_tutor_with_optional_memory_tool(
             for tc in tool_calls:
                 fn = tc.function.name
                 tid = tc.id
-                if fn == "get_subtopic_memory_full" and mem is not None and memory_addr:
+                if tool_handlers and fn in tool_handlers:
+                    try:
+                        args = json.loads(tc.function.arguments or "{}")
+                    except Exception:
+                        args = {}
+                    try:
+                        full_text = str(tool_handlers[fn](args))
+                    except Exception as e:
+                        print(f"[Chat] tool {fn} failed: {e}", flush=True)
+                        full_text = "(tool failed)"
+                elif fn == "get_subtopic_memory_full" and mem is not None and memory_addr:
                     st_ev, ev_recs = mem.read(memory_addr)
                     # Status.OK == 1（避免 memory 未安装时 NameError）
                     full_text = _format_events_for_tool(ev_recs if st_ev == 1 else [])
@@ -399,6 +418,43 @@ def _sanitize_chat_history(history: Optional[List[dict]]) -> List[dict]:
     return out
 
 
+def _history_store() -> Optional[cm.HistoryStore]:
+    """Earlier-history store for signed-in students, or None when the database is off."""
+    col = database.chat_memory()
+    return cm.HistoryStore(col, deps.client) if col is not None else None
+
+
+def _memory_context(chat_message: "ChatMessage", user_email: Optional[str]) -> cm.MemoryContext:
+    """Current conversation (from the browser) plus, for signed-in students, retrieved earlier history."""
+    try:
+        return cm.build_memory_context(
+            _sanitize_chat_history(chat_message.history),
+            chat_message.message,
+            user_email=user_email,
+            store=_history_store() if user_email else None,
+        )
+    except Exception as e:
+        print(f"[Memory] context failed: {e}", flush=True)
+        return cm.MemoryContext()
+
+
+def _remember_exchange(chat_message: "ChatMessage", user_email: Optional[str], answer: str, result: dict) -> None:
+    """Store the exchange for later retrieval (signed-in students only; summary + embedding in the background)."""
+    if not user_email or chat_message.silent or not answer.strip():
+        return
+    store = _history_store()
+    if store is None:
+        return
+    section = ((result.get("matched_topic") or {}).get("name")) if isinstance(result, dict) else None
+    store.add_in_background(
+        user_email=user_email,
+        question=chat_message.message,
+        answer=answer,
+        book_label=lr.active_display_name(),
+        section=section,
+    )
+
+
 def _persist_chat_messages(
     chat_message: ChatMessage,
     user_email: Optional[str],
@@ -407,6 +463,7 @@ def _persist_chat_messages(
 ) -> None:
     if not user_email or chat_message.silent:
         return
+    _remember_exchange(chat_message, user_email, answer, result)
     col = database.chat_sessions()
     if col is None:
         return
@@ -505,15 +562,18 @@ def _chat_direct_in_section(
                     f"{mt_ctx}\n--- End ---"
                 )
 
-    resp = create_chat_completion(
-        model="gpt-5.2",
-        messages=[
-            {"role": "system", "content": system_content},
-            {"role": "user", "content": chat_message.message},
-        ],
+    memory = _memory_context(chat_message, user_email)
+    if memory.system_note:
+        system_content += "\n\n" + memory.system_note
+    answer = run_tutor_with_optional_memory_tool(
+        [{"role": "system", "content": system_content}, *memory.messages, {"role": "user", "content": chat_message.message}],
+        memory_addr=None,
+        mem=None,
+        enable_memory_tool=False,
+        extra_tools=memory.tools,
+        tool_handlers=memory.handlers,
         temperature=0.3,
-    )
-    answer = (resp.choices[0].message.content or "").strip()
+    ).strip()
     result: dict[str, Any] = {"reply": answer}
 
     if section_info:
@@ -747,12 +807,12 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
             )
 
         # 1) Tutor answer（当前轮可带图片，走 vision）
-        messages: List[dict[str, Any]] = [{"role": "system", "content": system_content}]
-        # For simple definition questions, ignore prior history to prevent long plan/intake outputs.
-        if not is_simple_def:
-            for msg in chat_history:
-                role = "assistant" if msg["sender"] == "ai" else "user"
-                messages.append({"role": role, "content": msg["text"]})
+        # Memory: the current conversation word for word, earlier history summarized and searchable.
+        # Short definition questions skip it, to keep those answers short.
+        memory = cm.MemoryContext() if is_simple_def else _memory_context(chat_message, user_email)
+        if memory.system_note:
+            system_content += "\n\n" + memory.system_note
+        messages: List[dict[str, Any]] = [{"role": "system", "content": system_content}, *memory.messages]
         # 最后一条 user：无图则纯文本，有图则 content 为多 part（text + image_url）
         if not combined_images:
             messages.append({"role": "user", "content": chat_message.message})
@@ -768,6 +828,8 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
             memory_addr=memory_addr,
             mem=mem,
             enable_memory_tool=enable_memory_tool,
+            extra_tools=memory.tools,
+            tool_handlers=memory.handlers,
         )
 
         result: dict[str, Any] = {"reply": answer}
