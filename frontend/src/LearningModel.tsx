@@ -110,6 +110,15 @@ function readChatCollapsed(): boolean {
 /** Client-side cap for chat PDF attach; keep in line with backend MAX_USER_PDF_MB (default 100). */
 const MAX_PDF_UPLOAD_BYTES = 100 * 1024 * 1024;
 
+/** Size of a base64 data URL's payload, for the attachment card ("2.4 MB"). */
+function formatDataUrlSize(dataUrl: string): string {
+  const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const bytes = Math.max(0, Math.floor((b64.length * 3) / 4) - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0));
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 const NOTE_SPLIT_STORAGE_KEY = "ai_tutor_textbook_note_split_pct_v2";
 const NOTE_SPLIT_DEFAULT = 40;
 const NOTE_SPLIT_MIN = 22;
@@ -1843,41 +1852,6 @@ export default function LearningModel() {
           )}
         </div>
 
-        {/* Selected image previews */}
-        {(attachedImages.length > 0 || pdfAttachment) && (
-          <div className="attached-images-row">
-            {pdfAttachment && (
-              <span className="attached-img-wrap attached-pdf-wrap">
-                <span className="attached-pdf-chip" title={pdfAttachment.name}>
-                  PDF
-                </span>
-                <span className="attached-pdf-name">{pdfAttachment.name}</span>
-                <button
-                  type="button"
-                  className="attached-img-remove"
-                  onClick={() => setPdfAttachment(null)}
-                  aria-label={t("learning.removePdf")}
-                >
-                  ×
-                </button>
-              </span>
-            )}
-            {attachedImages.map((src, i) => (
-              <span key={i} className="attached-img-wrap">
-                <img src={src} alt="" className="attached-img-thumb" />
-                <button
-                  type="button"
-                  className="attached-img-remove"
-                  onClick={() => setAttachedImages((prev) => prev.filter((_, j) => j !== i))}
-                  aria-label={t("learning.removeImage")}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
         {!hasUserMessage && chatExamples.length > 0 && (
           <div className="chat-example-prompts" role="group" aria-label={t("learning.exampleLabel")}>
             <p className="chat-example-label">{t("learning.exampleLabel")}</p>
@@ -1918,6 +1892,49 @@ export default function LearningModel() {
         />
         <div className="learning-input-shell" data-onboarding="chat-input">
           <VoiceCallBar call={voice} />
+          {(attachedImages.length > 0 || pdfAttachment) && (
+            <div className="chat-attachments" aria-label={t("learning.attachments")}>
+              {pdfAttachment && (
+                <div className="chat-file-card" title={pdfAttachment.name}>
+                  <span className="chat-file-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24">
+                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 3v5h5" />
+                    </svg>
+                  </span>
+                  <span className="chat-file-text">
+                    <span className="chat-file-name">{pdfAttachment.name}</span>
+                    <span className="chat-file-meta">PDF · {formatDataUrlSize(pdfAttachment.dataUrl)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="chat-file-remove"
+                    onClick={() => setPdfAttachment(null)}
+                    aria-label={t("learning.removePdf")}
+                    title={t("learning.removePdf")}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+              {attachedImages.map((src, i) => (
+                <span key={i} className="attached-img-wrap">
+                  <img src={src} alt="" className="attached-img-thumb" />
+                  <button
+                    type="button"
+                    className="attached-img-remove"
+                    onClick={() => setAttachedImages((prev) => prev.filter((_, j) => j !== i))}
+                    aria-label={t("learning.removeImage")}
+                    title={t("learning.removeImage")}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
           <div className="input-row">
             <VoiceCallButton call={voice} onStart={startVoiceCall} disabled={isAwaitingReply} />
             <button
