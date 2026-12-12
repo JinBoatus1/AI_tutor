@@ -76,34 +76,6 @@
   color: var(--teal);
 }
 
-.attached-pdf-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-}
-
-.attached-pdf-chip {
-  flex-shrink: 0;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 4px 6px;
-  border-radius: 4px;
-  background: var(--track);
-  color: var(--ink-2);
-  border: 1px solid var(--rule-2);
-}
-
-.attached-pdf-name {
-  font-size: 0.75rem;
-  color: var(--ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 12rem;
-}
-
 /* Topic bar (note content lives in resizable split below) */
 .left-panel-topic-block {
   flex-shrink: 0;
@@ -1479,18 +1451,98 @@
   height: 17px;
 }
 
-.attached-images-row {
+/* Attachments sit inside the input box, above the text line. */
+.chat-attachments {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 8px;
-  margin-top: 8px;
+  padding: 6px 6px 8px 0;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
 }
 
-.chat-panel .attached-images-row {
-  width: 100%;
-  max-width: 34rem;
-  margin-left: auto;
-  margin-right: auto;
+.chat-file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: min(100%, 20rem);
+  padding: 7px 6px 7px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+}
+
+.chat-file-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--teal-tint);
+  color: var(--teal);
+}
+.chat-file-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.chat-file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.chat-file-name {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-file-meta {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+.chat-file-remove {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.chat-file-remove svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.chat-file-remove:hover {
+  background: var(--track);
+  color: var(--ink);
+}
+.chat-file-remove:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
 }
 
 .attached-img-wrap {
@@ -1500,27 +1552,31 @@
 
 .attached-img-thumb {
   display: block;
-  max-height: 64px;
-  max-width: 120px;
-  object-fit: contain;
+  height: 48px;
+  max-width: 96px;
+  object-fit: cover;
   border: 1px solid var(--rule-2);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .attached-img-remove {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: -7px;
+  right: -7px;
   width: 20px;
   height: 20px;
   padding: 0;
-  border: none;
+  border: 2px solid var(--sheet);
   border-radius: 50%;
   background: var(--ink);
   color: var(--sheet);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
+}
+.attached-img-remove:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
 }
 
 .msg-user-images {
