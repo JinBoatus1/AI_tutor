@@ -10,11 +10,12 @@ export type VoiceCallApi = {
   stop: () => void;
   toggleMute: () => void;
   sendContext: (note: string) => void;
+  sendToolResult: (callId: string, output: string) => void;
 };
 
 /** One voice call at a time; transcripts go to the handlers, state to the bar. */
 export function useVoiceCall(
-  handlers: Pick<CallHandlers, "onTranscript" | "onDropLine">,
+  handlers: Pick<CallHandlers, "onTranscript" | "onDropLine" | "onToolCall">,
   post: (body: unknown) => Promise<Response>,
 ): VoiceCallApi {
   const [state, setState] = useState<CallState | "idle">("idle");
@@ -46,6 +47,7 @@ export function useVoiceCall(
           },
           onTranscript: (line) => handlersRef.current.onTranscript(line),
           onDropLine: (id) => handlersRef.current.onDropLine?.(id),
+          onToolCall: (tc) => handlersRef.current.onToolCall?.(tc),
         },
         (body) => postRef.current(body),
       );
@@ -63,9 +65,13 @@ export function useVoiceCall(
   }, []);
 
   const sendContext = useCallback((note: string) => callRef.current?.sendContext(note), []);
+  const sendToolResult = useCallback(
+    (callId: string, output: string) => callRef.current?.sendToolResult(callId, output),
+    [],
+  );
 
   useEffect(() => () => callRef.current?.stop(), []);
 
   const active = state !== "idle" && state !== "ended" && state !== "error";
-  return { state, detail, muted, active, start, stop, toggleMute, sendContext };
+  return { state, detail, muted, active, start, stop, toggleMute, sendContext, sendToolResult };
 }

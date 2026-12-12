@@ -6,7 +6,12 @@ forward the offer to OpenAI's Realtime API with our key, so neither the key nor 
 pass through the browser. The SDP answer goes back to the browser, which then talks to
 OpenAI directly (audio, plus an "oai-events" data channel for transcripts).
 
-POST /api/voice/call  {sdp, textbook_id, section_hint, lesson_section, locale} -> {sdp}
+POST /api/voice/call  {sdp, textbook_id, section_hint, lesson_section, attachment_note, locale} -> {sdp}
+
+Spoken answers suit short exchanges. When the student wants a full solution, a derivation, or help
+with a file they attached (the voice model cannot see attachments), the tutor calls the
+`write_in_chat` tool: the browser sends that question to the regular written tutor (/api/chat,
+with the attachment), shows the answer in the chat, and hands it back so the voice can sum it up.
 """
 
 from __future__ import annotations
@@ -34,6 +39,32 @@ VOICE_TRANSCRIBE_MODEL = os.getenv("VOICE_TRANSCRIBE_MODEL", "gpt-4o-mini-transc
 MAX_SDP_CHARS = 200_000
 NOTES_BUDGET = 9000
 
+WRITE_IN_CHAT_TOOL: Dict[str, Any] = {
+    "type": "function",
+    "name": "write_in_chat",
+    "description": (
+        "Have the written tutor answer in the chat, with full working and formulas. Use it when the student "
+        "asks for a full or complete solution, the final answer to a problem, a derivation or proof, written "
+        "steps, anything about a file or image they attached (you cannot see attachments), or anything that "
+        "needs more than a couple of formulas. It takes a little while; the answer is returned to you."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "question": {
+                "type": "string",
+                "description": (
+                    "The request for the written tutor, complete on its own: restate exactly what to solve or "
+                    "explain with every detail from the conversation (which problem, numbers, what the student "
+                    "wants, e.g. 'the full solution'), and say 'the attached PDF' or 'the attached image' if "
+                    "it is about an attachment."
+                ),
+            }
+        },
+        "required": ["question"],
+    },
+}
+
 LOCALE_LANG = {"en": "English", "zh": "Simplified Chinese (Mandarin)", "es": "Spanish"}
 
 
@@ -42,6 +73,7 @@ class VoiceCallRequest(BaseModel):
     textbook_id: Optional[str] = None
     section_hint: Optional[str] = None
     lesson_section: Optional[str] = None
+    attachment_note: Optional[str] = None
     locale: str = "en"
 
 
@@ -52,6 +84,7 @@ def build_instructions(
     notes_text: str,
     lesson_section: Optional[str],
     locale: str,
+    attachment_note: Optional[str] = None,
 ) -> str:
     """The tutor's standing instructions for one call."""
     lang = LOCALE_LANG.get(locale, "English")
@@ -60,8 +93,19 @@ def build_instructions(
         "This is a live voice conversation. Speak naturally, like a teacher talking, not like a written answer:",
         "- Keep each turn short: one to three sentences, then let the student respond.",
         "- Never read out formulas in symbols or LaTeX. Say them in words, e.g. 'x bar is at least c'.",
-        "- Teach by asking: check what the student thinks before explaining, and give hints before answers.",
+        "- When the student is exploring, teach by asking: check what they think and give hints first.",
+        "- But follow what the student asks for. If they ask for the answer or the full solution, do not "
+        "keep quizzing them: give it.",
         "- If the student interrupts, stop and follow their question.",
+        "",
+        "Written answers: you have a tool, write_in_chat, that has the written tutor answer in the chat "
+        "with full working. Use it for full or complete solutions, final answers to problems, derivations "
+        "and proofs, written steps, anything about a file or image the student attached (you cannot see "
+        "attachments, so never guess their content), and anything with more than a couple of formulas. "
+        "Before calling it, say one short sentence such as 'Sure, I'll write the full solution in the chat, "
+        "give me a moment.' Make the question complete on its own. When the result comes back, do not read "
+        "it out: in two or three sentences, say the key idea and the final answer in words, and tell the "
+        "student the full working is in the chat.",
         "- If you are unsure what they said, ask them to repeat.",
         f"Speak {lang} by default, but reply in whatever language the student speaks.",
     ]
@@ -69,6 +113,10 @@ def build_instructions(
         parts.append(f"\nThe student has this section open: {section_name}.")
     if lesson_section:
         parts.append(f"In the interactive lesson they are on the part titled: {lesson_section}.")
+    if attachment_note:
+        parts.append(
+            f"The student has attached: {attachment_note}. You cannot see it; for anything about it use write_in_chat."
+        )
     if notes_text:
         parts.append(
             "Ground your explanations in the course material below. When you use it, say where it comes "
@@ -87,6 +135,8 @@ def session_config(instructions: str) -> Dict[str, Any]:
         "type": "realtime",
         "model": VOICE_MODEL,
         "instructions": instructions,
+        "tools": [WRITE_IN_CHAT_TOOL],
+        "tool_choice": "auto",
         "audio": {
             "input": {
                 "transcription": {"model": VOICE_TRANSCRIBE_MODEL},
@@ -138,6 +188,7 @@ def voice_call(req: VoiceCallRequest, authorization: Optional[str] = Header(None
             notes_text=notes,
             lesson_section=(req.lesson_section or "").strip()[:200] or None,
             locale=req.locale,
+            attachment_note=(req.attachment_note or "").strip()[:300] or None,
         )
 
     try:

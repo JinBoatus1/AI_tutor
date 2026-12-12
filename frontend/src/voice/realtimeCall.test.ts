@@ -57,4 +57,22 @@ describe("CallEventReducer", () => {
     r.handle({ type: "error", error: { message: "bad session" } });
     expect(states.at(-1)).toEqual(["error", "bad session"]);
   });
+  it("reports a finished tool call with its id, name and arguments", () => {
+    const calls: unknown[] = [];
+    const r = new CallEventReducer({ onState: () => {}, onTranscript: () => {}, onToolCall: (c) => calls.push(c) });
+    r.handle({ type: "response.function_call_arguments.delta", call_id: "c1", delta: "{\"question\":" });
+    r.handle({ type: "response.output_item.done", item: { type: "message", id: "m1" } });
+    r.handle({
+      type: "response.output_item.done",
+      item: {
+        type: "function_call",
+        call_id: "c1",
+        name: "write_in_chat",
+        arguments: '{"question":"Full solution to problem 2 of the attached PDF"}',
+      },
+    });
+    expect(calls).toEqual([
+      { callId: "c1", name: "write_in_chat", args: '{"question":"Full solution to problem 2 of the attached PDF"}' },
+    ]);
+  });
 });
