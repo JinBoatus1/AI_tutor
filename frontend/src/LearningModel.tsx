@@ -137,7 +137,18 @@ const PRACTICE_SPLIT_DEFAULT = 62;
 const INTAKE_REPLY_RE =
   /intake|pick one section|please answer all|study plan|closest match|new topic or review|可选小节|学习前/i;
 
-function buildChatApiHistory(msgs: { sender: string; text: string }[]) {
+/**
+ * The chat history sent with each question: text and time only (no images), newest last.
+ * The backend keeps the current conversation (no gap over 30 minutes) and summarizes the rest.
+ */
+const API_HISTORY_MAX = 80;
+function chatHistoryForApi(msgs: { sender: string; text: string; ts?: string }[]) {
+  return buildChatApiHistory(msgs)
+    .slice(-API_HISTORY_MAX)
+    .map((m) => ({ sender: m.sender, text: m.text, ...(m.ts ? { ts: m.ts } : {}) }));
+}
+
+function buildChatApiHistory<T extends { sender: string; text: string }>(msgs: T[]): T[] {
   return msgs.filter((m) => {
     if (m.text === WELCOME_MSG_SENTINEL) return false;
     if (m.sender === "ai" && INTAKE_REPLY_RE.test(m.text || "")) return false;
@@ -694,12 +705,12 @@ export default function LearningModel() {
   // UTILS
   // ============================
   const addUserMessage = (text: string, images?: string[]) => {
-    setMessages((prev) => [...prev, { sender: "user", text, images }]);
+    setMessages((prev) => [...prev, { sender: "user", text, images, ts: new Date().toISOString() }]);
   };
 
   const addAIMessage = (text: string) => {
     if (typeof text !== "string") text = String(text || "");
-    setMessages((prev) => [...prev, { sender: "ai", text }]);
+    setMessages((prev) => [...prev, { sender: "ai", text, ts: new Date().toISOString() }]);
   };
 
   // ============================
@@ -737,7 +748,7 @@ export default function LearningModel() {
           headers,
           body: JSON.stringify({
             message: trimmed + chatLanguageSuffix(),
-            history: sectionHint ? [] : buildChatApiHistory(messages),
+            history: chatHistoryForApi(messages),
             student_id: studentId,
             session_id: sessionId,
             textbook_id: textbookId,
@@ -882,8 +893,9 @@ export default function LearningModel() {
     () => ({
       onTranscript: (line) =>
         setMessages((prev) => {
-          const msg = { sender: line.role === "student" ? "user" : "ai", text: line.text, voiceId: line.id };
           const i = prev.findIndex((m) => m.voiceId === line.id);
+          const ts = i < 0 ? new Date().toISOString() : prev[i].ts;
+          const msg = { sender: line.role === "student" ? "user" : "ai", text: line.text, voiceId: line.id, ts };
           if (i < 0) return [...prev, msg];
           const next = [...prev];
           next[i] = msg;
@@ -1051,7 +1063,7 @@ export default function LearningModel() {
         headers,
         body: JSON.stringify({
           message: apiMessage + chatLanguageSuffix(),
-          history: sectionHint ? [] : buildChatApiHistory(messages),
+          history: chatHistoryForApi(messages),
           images_b64: imagesB64,
           pdf_b64: hasPdf ? pdfSnapshot!.dataUrl : undefined,
           student_id: studentId,
@@ -1215,6 +1227,7 @@ export default function LearningModel() {
       const msgs = (data.messages || []).map((m: any) => ({
         sender: m.sender,
         text: m.text,
+        ...(typeof m.ts === "string" ? { ts: m.ts } : {}),
       }));
       const cleaned = buildChatApiHistory(msgs);
       setMessages(cleaned);

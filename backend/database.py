@@ -44,3 +44,8 @@ def grades():
 def feedback():
     """Return the feedback collection, or None."""
     return _db["feedback"] if _db is not None else None
+
+
+def chat_memory():
+    """Return the chat_memory collection (one record per exchange, for earlier-history retrieval), or None."""
+    return _db["chat_memory"] if _db is not None else None
