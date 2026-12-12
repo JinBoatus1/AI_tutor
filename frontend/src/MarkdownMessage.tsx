@@ -4,40 +4,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
-
-/** If the reply is wrapped in ``` / ```markdown fences, unwrap so it is not one big code block. */
-function unwrapMarkdownFences(text: string): string {
-  const t = text.trim();
-  const m = t.match(/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/i);
-  if (m) return m[1].trim();
-  return text;
-}
-
-/** Map \\(...\\) / \\[...\\] to remark-math $ / $$ delimiters. */
-function normalizeMathDelimiters(text: string): string {
-  let s = text;
-  s = s.replace(/\\\[\s*([\s\S]*?)\\\]/g, (_, inner: string) => `$$\n${inner.trim()}\n$$`);
-  s = s.replace(/\\\(\s*([\s\S]*?)\\\)/g, (_, inner: string) => `$${inner.trim()}$`);
-  return s;
-}
-
-/** Ensure a newline before ## / ### so headers parse correctly. */
-function ensureHeaderNewlines(text: string): string {
-  return text.replace(/([^\n])(#{1,6}\s)/g, "$1\n$2");
-}
-
-/** Split squashed GFM tables where `||` glued rows together. */
-function splitSquashedTableRows(text: string): string {
-  return text
-    .split("\n")
-    .map((line) => {
-      if (line.includes("|") && line.includes("||")) {
-        return line.replace(/\|\|/g, "|\n|");
-      }
-      return line;
-    })
-    .join("\n");
-}
+import { normalizeAiMarkdown } from "./markdown/normalizeAiMarkdown";
 
 /**
  * Turn consecutive outline lines like "8.1 Title (pp. …)" into a GFM list so list-item clicks work.
@@ -65,14 +32,6 @@ function promoteOutlineLinesToList(text: string): string {
     }
   }
   return out.join("\n");
-}
-
-function normalizeAiMarkdown(raw: string): string {
-  let s = unwrapMarkdownFences(raw);
-  s = normalizeMathDelimiters(s);
-  s = splitSquashedTableRows(s);
-  s = ensureHeaderNewlines(s);
-  return s;
 }
 
 export interface MarkdownMessageProps {
