@@ -71,7 +71,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
             Lecture 8 sets the problem up the same way (<NotesLink page={1}>notes, page 1</NotesLink>). Throughout this lesson we
             model the 100 returns as i.i.d. <M>{"N(\\mu, \\sigma^2)"}</M> with <M>{"\\sigma = 1\\%"}</M> known, and compare
           </p>
-          <Eq>{"H_0:\\ \\mu = 0 \\qquad\\text{versus}\\qquad H_1:\\ \\mu = 0.1."}</Eq>
+          <Eq>{"H_0:\\ \\mu = 0 \\qquad\\text{versus}\\qquad H_1:\\ \\mu = 0.1\\%\\text{ per day}."}</Eq>
           <Checkpoint
             id="lrt-1"
             prompt={
@@ -356,7 +356,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
           </p>
           <Eq>{"1-\\beta = P_{\\mu_1}(\\bar X \\ge 0.1645) = P\\!\\left(Z \\ge \\frac{0.1645 - 0.1}{0.1}\\right) = P(Z \\ge 0.645) \\approx 26\\%."}</Eq>
           <p>
-            Only 26%. A genuine 0.1%-a-day strategy, about 25% a year, would be <strong>missed three times out of four</strong>{" "}
+            Only 26%. A genuine 0.1%-per-day strategy, about 25% a year, would be <strong>missed three times out of four</strong>{" "}
             with 100 days of data. Explore how that changes with more data:
           </p>
           <Figure
@@ -440,7 +440,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
             Now try it on your own numbers. A different strategy is noisier, <M>{"\\sigma = 1.2\\%"}</M> a day (known), and has a
             longer record: <M>{"n = 400"}</M> days with an average of <M>{"\\bar x = 0.09\\%"}</M>. As before, test
           </p>
-          <Eq>{"H_0:\\ \\mu = 0 \\qquad\\text{versus}\\qquad H_1:\\ \\mu = 0.1 \\qquad\\text{at } \\alpha = 5\\%."}</Eq>
+          <Eq>{"H_0:\\ \\mu = 0 \\qquad\\text{versus}\\qquad H_1:\\ \\mu = 0.1\\%\\text{ per day} \\qquad\\text{at } \\alpha = 5\\%."}</Eq>
           <PracticeProblem
             id="lrt-p1"
             label="Practice 1 · The threshold"
@@ -534,7 +534,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
             label="Practice 2 · The power"
             prompt={
               <>
-                Suppose the strategy really does earn <M>{"\\mu = 0.1\\%"}</M> a day. How likely is this test to reject{" "}
+                Suppose the strategy really does earn <M>{"\\mu = 0.1\\%"}</M> per day. How likely is this test to reject{" "}
                 <M>{"H_0"}</M>, that is, what is its power? Give it in percent.
               </>
             }
@@ -548,7 +548,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
               },
               {
                 value: 5,
-                feedback: "That is α, the false-alarm rate when μ = 0. Power is computed in the world where μ = 0.1.",
+                feedback: "That is α, the false-alarm rate when μ = 0. Power is computed in the world where μ = 0.1% per day.",
               },
               {
                 value: 38.5,
@@ -565,13 +565,13 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
             ]}
             hint={
               <>
-                Under <M>{"H_1"}</M>, <M>{"\\bar X \\sim N(0.1, 0.06^2)"}</M>. Standardise <M>{"P_{0.1}(\\bar X \\ge c)"}</M>, as in
+                Under <M>{"H_1"}</M> (<M>{"\\mu = 0.1\\%"}</M> per day), <M>{"\\bar X \\sim N(0.1, 0.06^2)"}</M> in percent per day. Standardise <M>{"P_{0.1}(\\bar X \\ge c)"}</M>, as in
                 section 7.
               </>
             }
             rightFeedback={
               <>
-                About 51%: a coin flip. The true mean 0.1 sits almost exactly on the threshold, so half the time <M>{"\\bar x"}</M>{" "}
+                About 51%: a coin flip. The true mean, 0.1% per day, sits almost exactly on the threshold, so half the time <M>{"\\bar x"}</M>{" "}
                 lands below it. Failing to reject here says very little.
               </>
             }
