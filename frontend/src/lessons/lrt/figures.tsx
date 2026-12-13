@@ -164,7 +164,7 @@ export function ThresholdFigure() {
       <M>{"\\sigma/\\sqrt n = 0.1"}</M>. That is the grey curve, what "no edge" looks like.
     </>,
     <>
-      If <M>{"\\mu = 0.1"}</M>, the same statistic is <M>{"N(0.1,\\ 0.1^2)"}</M>: the teal curve, shifted right by one
+      If <M>{"\\mu = 0.1\\%"}</M> per day, the same statistic is <M>{"N(0.1,\\ 0.1^2)"}</M>: the teal curve, shifted right by one
       standard error. The curves overlap heavily, which is why this question is hard.
     </>,
     <>
@@ -492,7 +492,7 @@ export function PowerLab() {
           0
         </text>
         <text x={sx(mu1)} y={H1 - 8} textAnchor="middle" className="fx-text fx-text--teal">
-          μ₁ = {mu1.toFixed(2)}
+          μ₁ = {mu1.toFixed(2)}%
         </text>
       </svg>
       <div className="fx-legend" aria-hidden>
@@ -570,7 +570,7 @@ export function PowerLab() {
           </>
         ) : (
           <>
-            Challenge: with <M>{"\\mu_1 = 0.1"}</M>, slide <M>{"n"}</M> until the power reaches 80%. Notice that <M>{"c"}</M> moves
+            Challenge: with <M>{"\\mu_1 = 0.1\\%"}</M> per day, slide <M>{"n"}</M> until the power reaches 80%. Notice that <M>{"c"}</M> moves
             with <M>{"n"}</M> but never with <M>{"\\mu_1"}</M>.
           </>
         )}
