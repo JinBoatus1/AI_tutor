@@ -550,7 +550,7 @@ export default function LearningBarPanel({
   const embedWrap = (body: ReactNode) => (
     <div
       className="learning-bar-embed"
-      aria-label={`${t("progress.title")} ${getTextbookLinkLabel(selectedTextbookId)}`}
+      aria-label={`${t("sidebar.courseMaterials")}: ${getTextbookLinkLabel(selectedTextbookId)}`}
     >
       <div className="learning-bar-embed-scroll">{body}</div>
     </div>
@@ -564,11 +564,13 @@ export default function LearningBarPanel({
   const titleWrapInner = (
     <>
       <h1 className="my-learning-bar-title">
-        {t("progress.title")}{" "}
+        {/* In the sidebar the section above already says what this is. */}
+        {variant === "embed" ? null : <>{t("progress.title")}{" "}</>}
         <button
           type="button"
           ref={bookBtnRef}
           className="my-learning-bar-book-link"
+          title={t("progress.chooseTextbook")}
           onClick={() => setBookPickerOpen((o) => !o)}
           aria-expanded={bookPickerOpen}
           aria-haspopup="listbox"

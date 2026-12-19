@@ -515,7 +515,7 @@ export default function LearningModel() {
     [textbookId, token, studentId, t]
   );
 
-  // Learning Progress now lives in the global Sidebar (see Sidebar.tsx). The
+  // Course Materials now lives in the global Sidebar (see Sidebar.tsx). The
   // in-workspace learning-bar column + its resize/collapse machinery were removed.
 
   const practiceChapter = isProblemsSection(activeSectionTitle)
