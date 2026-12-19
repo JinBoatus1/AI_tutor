@@ -173,6 +173,8 @@ export function ApproachPane({
   // Pressing on another paragraph blurs the open one. Closing it there and then would move the page
   // under the pointer, so the click that follows does it.
   const pressing = useRef(false);
+  /** What Clear removed, offered back while the notes are still empty. */
+  const [cleared, setCleared] = useState("");
 
   // If the text changed elsewhere (a reply was pinned), the edited part may no longer be where it was.
   const open =
@@ -188,6 +190,13 @@ export function ApproachPane({
     const tidy = [open.before.trimEnd(), open.after.replace(/^\s*\n/, "")].filter((part) => part.trim()).join("\n\n");
     onChange(tidy);
     return tidy;
+  };
+
+  const replaceAll = (next: string) => {
+    setCleared(text);
+    setEdit(null);
+    onChange(next);
+    onFlush();
   };
 
   const onBodyClick = (e: MouseEvent<HTMLElement>) => {
@@ -237,6 +246,21 @@ export function ApproachPane({
             }}
           >
             {open ? s.done : s.editAll}
+          </button>
+        ) : null}
+        {text.trim() ? (
+          <button
+            type="button"
+            className="hw-link hw-link--danger"
+            title={s.clearHint}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => replaceAll("")}
+          >
+            {s.clear}
+          </button>
+        ) : cleared ? (
+          <button type="button" className="hw-link" onMouseDown={(e) => e.preventDefault()} onClick={() => replaceAll(cleared)}>
+            {s.undoClear}
           </button>
         ) : null}
       </header>

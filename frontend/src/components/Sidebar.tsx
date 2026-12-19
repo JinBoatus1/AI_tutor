@@ -234,7 +234,7 @@ export default function Sidebar() {
 
   const toggleProgress = () => {
     setOpenProgress((o) => {
-      const next = !o;
+      const next = collapsed || !o; // from the rail, where it is out of sight, the icon always shows it
       writeSidebarSectionOpen(SIDEBAR_PROGRESS_OPEN_KEY, next);
       return next;
     });
@@ -248,12 +248,9 @@ export default function Sidebar() {
     });
   };
 
-  const toggleCollapsed = () => {
-    setCollapsed((c) => {
-      const next = !c;
-      localStorage.setItem("sidebar-collapsed", next ? "1" : "0");
-      return next;
-    });
+  const saveCollapsed = (next: boolean) => {
+    localStorage.setItem("sidebar-collapsed", next ? "1" : "0");
+    setCollapsed(next);
   };
 
   useEffect(() => {
@@ -308,18 +305,36 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className={`sb${collapsed ? " sb--collapsed" : ""}`} aria-label="Main navigation">
-      <div className="sb-top">
+    <aside
+      className={`sb${collapsed ? " sb--collapsed" : ""}`}
+      aria-label="Main navigation"
+      // Anywhere on the narrow rail opens it; an icon does its own job as well.
+      onClick={collapsed ? () => saveCollapsed(false) : undefined}
+    >
+      {collapsed ? (
         <button
-          className="sb-toggle"
-          onClick={toggleCollapsed}
-          title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
-          aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
-          aria-expanded={!collapsed}
+          type="button"
+          className="sb-expand"
+          title={t("sidebar.expand")}
+          aria-label={t("sidebar.expand")}
+          aria-expanded={false}
         >
-          {I.menu}
-          {collapsed && <span className="sb-toggle-hint">{t("sidebar.expandHint")}</span>}
+          {I.chevron}
         </button>
+      ) : null}
+      <div className="sb-top">
+        {collapsed ? null : (
+          <button
+            type="button"
+            className="sb-toggle"
+            onClick={() => saveCollapsed(true)}
+            title={t("sidebar.collapse")}
+            aria-label={t("sidebar.collapse")}
+            aria-expanded
+          >
+            {I.menu}
+          </button>
+        )}
         <button
           type="button"
           className="sb-tour-btn"

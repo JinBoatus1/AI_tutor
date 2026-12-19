@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { MessageKey } from "../i18n/messages";
 import type { CurrentSection } from "../utils/currentSection";
@@ -88,6 +88,26 @@ describe("Sidebar", () => {
     openSection();
     expect(aside).toHaveClass("sb--collapsed");
     expect(localStorage.getItem("sidebar-collapsed")).toBeNull();
+  });
+
+  it("opens from anywhere on the collapsed rail, and remembers it", () => {
+    localStorage.setItem("sidebar-collapsed", "1");
+    const { container } = renderSidebar();
+    const aside = container.querySelector("aside")!;
+    const collapse = () => fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    for (const target of [".sb-expand", ".sb-shell", ".sb-link"]) {
+      expect(aside).toHaveClass("sb--collapsed");
+      fireEvent.click(container.querySelector(target)!);
+      expect(aside).not.toHaveClass("sb--collapsed");
+      expect(localStorage.getItem("sidebar-collapsed")).toBe("0");
+      collapse();
+    }
+    // The Course Materials icon opens the list, even if it was open before the sidebar was collapsed.
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /Course Materials/ }));
+      expect(container.querySelector(".sb-section--progress")).toHaveClass("is-open");
+      collapse();
+    }
   });
 
   it("stays open when a section is opened during the tour", () => {
