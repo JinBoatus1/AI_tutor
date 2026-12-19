@@ -258,6 +258,15 @@
 .sb-hist-del:hover { background: var(--danger-tint); color: var(--danger); }
 .sb-hist-del svg { width: 15px; height: 15px; }
 
+/* Homework sessions, nested under the Homework item */
+.sb-hw { max-height: min(260px, 32vh); overflow-y: auto; padding: 4px 2px 8px 22px; }
+.sb-hw-item { padding: 0 6px 0 0; }
+.sb-hw-open {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 4px 7px 11px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; font-family: var(--sans); text-align: left; cursor: pointer;
+}
+.sb-hw-item .sb-hist-del:focus-visible { opacity: 1; }
+
 /* footer */
 .sb-footer { flex-shrink: 0; padding: 12px; border-top: 1px solid var(--rule); }
 .sb-user { display: flex; align-items: center; gap: 10px; }
@@ -321,6 +330,7 @@
   .sb { --sb-w: var(--sb-w-collapsed); }
   .sb:not(.sb--collapsed) .sb-brand-name,
   .sb:not(.sb--collapsed) .sb-group-label,
+  .sb:not(.sb--collapsed) .sb-hw,
   .sb:not(.sb--collapsed) .sb-link-label,
   .sb:not(.sb--collapsed) .sb-caret,
   .sb:not(.sb--collapsed) .sb-section-body,

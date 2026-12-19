@@ -26,12 +26,12 @@ function ensureHeaderNewlines(text: string): string {
   return text.replace(/([^\n])(#{1,6}\s)/g, "$1\n$2");
 }
 
-/** Split squashed GFM tables where `||` glued rows together. */
+/** Split squashed GFM tables where `||` glued rows together. Only lines that are table rows: `$||x||$` is a norm. */
 function splitSquashedTableRows(text: string): string {
   return text
     .split("\n")
     .map((line) => {
-      if (line.includes("|") && line.includes("||")) {
+      if (line.trimStart().startsWith("|") && line.includes("||")) {
         return line.replace(/\|\|/g, "|\n|");
       }
       return line;

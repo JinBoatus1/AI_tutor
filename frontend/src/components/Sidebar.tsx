@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Fragment, useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLocale } from "../i18n/LocaleContext";
 import { useFeedback } from "../feedback/FeedbackContext";
 import SidebarHistory from "./SidebarHistory";
+import SidebarHomework from "../homework/SidebarHomework";
 import LearningBarPanel, { type OutlineSectionPreviewDetail } from "../LearningBarPanel";
 import { useSessionBridge } from "../context/SessionBridge";
 import { useOnboarding } from "../context/OnboardingContext";
@@ -31,6 +32,11 @@ const I = {
   grader: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" /><path d="m9.5 14 1.8 1.8L15 12" />
+    </svg>
+  ),
+  homework: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
     </svg>
   ),
   course: (
@@ -71,10 +77,11 @@ const I = {
   ),
 };
 
-type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.grades" | "sidebar.autoGrader"; icon: ReactNode; path: string };
+type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.homework" | "sidebar.grades" | "sidebar.autoGrader"; icon: ReactNode; path: string };
 
 const TABS: Tab[] = [
   { key: "/learning", labelKey: "sidebar.learningMode", icon: I.learning, path: "/learning" },
+  { key: "/homework", labelKey: "sidebar.homework", icon: I.homework, path: "/homework" },
   { key: "/grades", labelKey: "sidebar.grades", icon: I.course, path: "/grades" },
   { key: "/autograder", labelKey: "sidebar.autoGrader", icon: I.grader, path: "/autograder" },
 ];
@@ -263,6 +270,8 @@ export default function Sidebar() {
 
   const activeKey = location.pathname.startsWith("/autograder")
     ? "/autograder"
+    : location.pathname.startsWith("/homework")
+      ? "/homework"
     : location.pathname.startsWith("/grades")
       ? "/grades"
       : location.pathname.startsWith("/learning")
@@ -314,15 +323,17 @@ export default function Sidebar() {
         <div className="sb-group-label">{t("sidebar.workspace")}</div>
         <nav className="sb-nav">
           {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              className={`sb-link${activeKey === tab.key ? " is-active" : ""}`}
-              onClick={() => go(tab)}
-              title={t(tab.labelKey)}
-            >
-              <span className="sb-link-ic">{tab.icon}</span>
-              <span className="sb-link-label">{t(tab.labelKey)}</span>
-            </button>
+            <Fragment key={tab.key}>
+              <button
+                className={`sb-link${activeKey === tab.key ? " is-active" : ""}`}
+                onClick={() => go(tab)}
+                title={t(tab.labelKey)}
+              >
+                <span className="sb-link-ic">{tab.icon}</span>
+                <span className="sb-link-label">{t(tab.labelKey)}</span>
+              </button>
+              {tab.key === "/homework" && activeKey === "/homework" && !collapsed ? <SidebarHomework /> : null}
+            </Fragment>
           ))}
         </nav>
 

@@ -44,3 +44,13 @@ def grades():
 def feedback():
     """Return the feedback collection, or None."""
     return _db["feedback"] if _db is not None else None
+
+
+def homework():
+    """Return the homework collection (one doc per uploaded assignment), or None."""
+    return _db["homework"] if _db is not None else None
+
+
+def homework_pages():
+    """Return the homework_pages collection (one JPEG per page), or None."""
+    return _db["homework_pages"] if _db is not None else None
