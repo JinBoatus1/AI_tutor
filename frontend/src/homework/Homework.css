@@ -106,6 +106,8 @@
   text-align: left;
   cursor: pointer;
 }
+.hw-card, .hw-card:hover { text-decoration: none; }
+.hw-cards [data-dragging] { opacity: 0.45; }
 .hw-card:hover { border-color: var(--teal-edge); }
 .hw-card-title { font-weight: 600; overflow-wrap: anywhere; }
 .hw-card-meta { color: var(--ink-3); font-size: 0.82rem; }

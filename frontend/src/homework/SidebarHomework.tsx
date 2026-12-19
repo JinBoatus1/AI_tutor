@@ -1,6 +1,7 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext";
 import { homeworkStrings } from "./strings";
+import { useDragOrder } from "./useDragOrder";
 import { useHomeworkList } from "./useHomeworkList";
 
 /** The saved homework sessions, nested under the sidebar's Homework item. */
@@ -10,7 +11,10 @@ export default function SidebarHomework() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const activeId = pathname.split("/")[2] ?? "";
-  const { items, remove } = useHomeworkList();
+  const { items, remove, reorder } = useHomeworkList();
+  const { shown, listProps, itemProps } = useDragOrder(items ?? [], (ids) => {
+    reorder(ids).catch((e: unknown) => window.alert(e instanceof Error ? e.message : String(e)));
+  });
 
   const onRemove = async (id: string, title: string) => {
     if (!window.confirm(s.confirmRemove(title))) return;
@@ -23,25 +27,25 @@ export default function SidebarHomework() {
   };
 
   return (
-    <div className="sb-hw">
+    <div className="sb-hw" {...listProps}>
       <button type="button" className="sb-newchat" onClick={() => navigate("/homework")}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
         </svg>
         <span>{s.newHomework}</span>
       </button>
-      {items?.map((h) => (
-        <div key={h.id} className={`sb-hist-item sb-hw-item${h.id === activeId ? " is-active" : ""}`}>
-          <button
-            type="button"
+      {shown.map((h) => (
+        <div key={h.id} {...itemProps(h.id)} className={`sb-hist-item sb-hw-item${h.id === activeId ? " is-active" : ""}`}>
+          <Link
             className="sb-hw-open"
-            onClick={() => navigate(`/homework/${h.id}`)}
+            to={`/homework/${h.id}`}
+            draggable={false}
             aria-current={h.id === activeId ? "page" : undefined}
             title={h.title}
           >
             <span className="sb-hist-title">{h.title}</span>
             <span className="sb-hist-time" title={s.solvedOf(h.done, h.total)}>{`${h.done}/${h.total}`}</span>
-          </button>
+          </Link>
           <button
             type="button"
             className="sb-hist-del"

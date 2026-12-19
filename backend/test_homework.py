@@ -62,6 +62,14 @@ class FakeCollection:
             self.docs[hit["_id"]] = {"_id": hit["_id"], **copy.deepcopy(d)}
         return SimpleNamespace(matched_count=1 if hit else 0)
 
+    def update_one(self, q, change):
+        hit = self.find_one(q)
+        if hit:
+            doc = self.docs[hit["_id"]]
+            doc.update(change["$set"])
+            for k, by in change["$inc"].items():
+                doc[k] = doc.get(k, 0) + by
+
     def delete_one(self, q):
         self.delete_many(q)
 
@@ -167,6 +175,35 @@ def test_homework_is_private_to_its_owner(env):
         assert env.client.request(method, base + path, json=body, headers=OTHER).status_code == 404, (method, path)
     assert env.client.get("/api/homework", headers=OTHER).json() == []
     assert env.client.get("/api/homework").status_code == 401
+
+
+def test_order_is_kept_and_new_homework_goes_first(env):
+    a, b, c = (upload(env).json()["id"] for _ in range(3))
+    theirs = upload(env, headers=OTHER).json()["id"]
+
+    def listed():
+        return [h["id"] for h in env.client.get("/api/homework", headers=ME).json()]
+
+    assert listed() == [c, b, a]
+    before = env.client.get("/api/homework", headers=ME).json()
+    r = env.client.put("/api/homework/order", json={"ids": [b, theirs, "../x", a, c]}, headers=ME)
+    assert r.status_code == 200 and listed() == [b, a, c]
+    after = env.client.get("/api/homework", headers=ME).json()
+    assert {h["id"]: h["updated_at"] for h in after} == {h["id"]: h["updated_at"] for h in before}
+    assert "position" not in env.client.get(f"/api/homework/{theirs}", headers=OTHER).json()
+    env.client.patch(f"/api/homework/{c}", json={"title": "worked on"}, headers=ME)
+    assert listed() == [b, a, c]  # working on one does not move it any more
+    d = upload(env).json()["id"]
+    assert listed() == [d, b, a, c]
+
+
+def test_reordering_while_the_tutor_answers_keeps_both(env):
+    a, b = upload(env).json(), upload(env).json()
+    env.reply = "An answer"
+    env.during = lambda: env.client.put("/api/homework/order", json={"ids": [a["id"], b["id"]]}, headers=ME)
+    assert ask(env, a, "hi").status_code == 200
+    assert [h["id"] for h in env.client.get("/api/homework", headers=ME).json()] == [a["id"], b["id"]]
+    assert len(fetch(env, a)["problems"][0]["threads"][0]["messages"]) == 2
 
 
 def test_an_email_sent_as_browser_id_does_not_open_that_account(env, monkeypatch):

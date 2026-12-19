@@ -104,7 +104,8 @@ def get(hid: str, owners: Sequence[str]) -> Optional[Dict[str, Any]]:
 
 
 def list_for(owners: Sequence[str]) -> List[Dict[str, Any]]:
-    """All of these owners' homework, most recently touched first."""
+    """All of these owners' homework: in the student's own order, after any they have not placed yet
+    (most recently touched first)."""
     col = database.homework()
     if col is not None:
         # The list only needs titles and progress; leave out the conversations.
@@ -114,7 +115,27 @@ def list_for(owners: Sequence[str]) -> List[Dict[str, Any]]:
             names = os.listdir(HOMEWORK_DIR) if os.path.isdir(HOMEWORK_DIR) else []
             found = [_read_file(n[:-5]) for n in names if n.endswith(".json")]
         docs = [d for d in found if d and d.get("owner") in owners]
-    return sorted(docs, key=lambda d: d.get("updated_at") or "", reverse=True)
+    docs.sort(key=lambda d: d.get("updated_at") or "", reverse=True)
+    return sorted(docs, key=lambda d: d.get("position", -1))
+
+
+def reorder(ids: Sequence[str], owners: Sequence[str]) -> None:
+    """Remember the order of these homeworks. Ids that aren't these owners' are skipped.
+
+    Moving a card is not working on it, so updated_at stays.
+    """
+    col = database.homework()
+    for position, hid in enumerate(ids):
+        if col is not None:
+            # The new rev makes a mutate() in progress start over, or it would put the old position back.
+            col.update_one(
+                {"_id": hid, "owner": {"$in": list(owners)}}, {"$set": {"position": position}, "$inc": {"rev": 1}}
+            )
+            continue
+        with _file_lock:
+            doc = _get_unlocked(hid, owners)
+            if doc is not None:
+                _write_file({**doc, "position": position})
 
 
 def mutate(

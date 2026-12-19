@@ -83,6 +83,8 @@ export function createHomeworkApi(getToken: () => Promise<string | null>) {
 
   return {
     list: () => json<HomeworkSummary[]>("GET", ""),
+    /** Keeps the order of the student's homework; every id, first one first. */
+    reorder: (ids: string[]) => json<unknown>("PUT", "/order", { ids }),
     get: (hid: string) => json<Homework>("GET", `/${hid}`),
     async upload(file: File): Promise<Homework> {
       const form = new FormData();

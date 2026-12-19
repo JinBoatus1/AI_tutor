@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleContext";
 import { MAX_UPLOAD_MB, notifyHomeworkChanged, useHomeworkApi, type Homework } from "./api";
 import { answeredCount, openAsks, type Ask } from "./asks";
 import { homeworkStrings } from "./strings";
+import { useDragOrder } from "./useDragOrder";
 import { useHomeworkList } from "./useHomeworkList";
 import Workspace from "./Workspace";
 import "./Homework.css";
@@ -70,7 +71,7 @@ function HomeworkHome() {
   const s = homeworkStrings(locale);
   const navigate = useNavigate();
   const { api, ready } = useHomeworkApi();
-  const { items, error: listError } = useHomeworkList();
+  const { items, error: listError, reorder } = useHomeworkList();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState("");
   const [error, setError] = useState("");
@@ -105,6 +106,11 @@ function HomeworkHome() {
     [api, navigate, s, uploading],
   );
 
+  const { shown, listProps, itemProps } = useDragOrder(items ?? [], (ids) => {
+    setError("");
+    reorder(ids).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  });
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setOver(false);
@@ -121,6 +127,7 @@ function HomeworkHome() {
       <div
         className={`hw-drop${over ? " is-over" : ""}`}
         onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return; // a homework card passing over
           e.preventDefault();
           setOver(true);
         }}
@@ -163,7 +170,7 @@ function HomeworkHome() {
       </div>
       {error ? <p className="hw-error" role="alert">{error}</p> : null}
 
-      <section>
+      <section {...listProps}>
         <h2 className="hw-home-h2">{s.yours}</h2>
         {listError ? (
           <p className="hw-error" role="alert">{listError}</p>
@@ -173,15 +180,20 @@ function HomeworkHome() {
           <p className="hw-muted">{s.none}</p>
         ) : (
           <ul className="hw-cards">
-            {items.map((h) => (
-              <li key={h.id}>
-                <button type="button" className="hw-card" onClick={() => navigate(`/homework/${h.id}`)}>
+            {shown.map((h) => (
+              <li key={h.id} {...itemProps(h.id)}>
+                <Link
+                  className="hw-card"
+                  to={`/homework/${h.id}`}
+                  draggable={false}
+                  title={shown.length > 1 ? s.dragHint : undefined}
+                >
                   <span className="hw-card-title">{h.title}</span>
                   <span className="hw-card-meta">
                     {s.solvedOf(h.done, h.total)} · {new Date(h.updated_at).toLocaleDateString(locale)}
                   </span>
                   <progress className="hw-progress" value={h.done} max={h.total} aria-hidden />
-                </button>
+                </Link>
               </li>
             ))}
           </ul>
