@@ -385,8 +385,10 @@ export default function LearningModel() {
     };
   }, []);
 
+  const interruptVoiceRef = useRef<() => void>(() => {});
   const handleOutlineSectionPreview = useCallback(
     async (detail: OutlineSectionPreviewDetail) => {
+      interruptVoiceRef.current();
       closeSectionNoteRef.current();
       setOutlinePreviewError(null);
       setLeftPanelOpen(true);
@@ -924,6 +926,7 @@ export default function LearningModel() {
     })
   );
   voiceToolResultRef.current = voice.sendToolResult;
+  interruptVoiceRef.current = voice.interrupt;
   const voiceSectionHint =
     dataMatchedTopic?.sectionHint ?? (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
   const voiceSettings = useVoiceSettings();
@@ -1026,6 +1029,7 @@ export default function LearningModel() {
    * `display` replaces the text shown in the student's bubble (used for voice hand-offs).
    */
   const handleSend = async (textOverride?: string, opts?: { display?: string }) => {
+    if (!opts?.display) voice.interrupt(); // typed by the student, not asked for by the voice tutor
     const userText = (textOverride ?? input).trim();
     const hasImages = attachedImages.length > 0;
     const pdfSnapshot = pdfAttachment;

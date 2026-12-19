@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-vi.mock("../i18n/LocaleContext", () => ({ useLocale: () => ({ locale: "en" }) }));
+vi.mock("../i18n/LocaleContext", () => ({ useLocale: () => ({ locale: "en", t: (k: string) => k }) }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({}) }));
 
 import type { Homework, HomeworkApi, Message, Problem } from "./api";

@@ -83,6 +83,8 @@
 
 .hs-wrap { position: relative; z-index: 3; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
+.hs-voice { position: absolute; top: 16px; right: 24px; z-index: 4; }
+
 /* ===== HERO ===== */
 .hs-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; padding: clamp(28px, 5vw, 64px) 0 clamp(32px, 4vw, 56px); }
 .hs-eyebrow { font-family: "Caveat", cursive; font-size: 30px; font-weight: 700; color: var(--teal-deep); transform: rotate(-4deg); display: inline-block; margin-bottom: 6px; animation: hsRise 0.7s 0.05s both; }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOnboarding } from "../context/OnboardingContext";
 import { useLocale } from "../i18n/LocaleContext";
@@ -8,6 +8,8 @@ import {
   ONBOARDING_NOTE_READY_EVENT,
   ONBOARDING_PROBLEMS_READY_EVENT,
 } from "../onboarding/onboardingStorage";
+import { useTourNarration } from "../voice/useTourNarration";
+import VoiceToggle from "../voice/VoiceToggle";
 import "./OnboardingTour.css";
 
 const SPOTLIGHT_PAD = 10;
@@ -80,6 +82,11 @@ export default function OnboardingTour() {
   const { active, steps, stepIndex, stepCount, nextStep, skipOnboarding } = useOnboarding();
   const { t } = useLocale();
   const step = steps[stepIndex];
+  const narration = useMemo(
+    () => (active ? steps.map((s) => `${t(s.titleKey)}. ${t(s.bodyKey)}`) : null),
+    [active, steps, t],
+  );
+  useTourNarration(narration, stepIndex, nextStep);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<TooltipPos | null>(null);
 
@@ -183,9 +190,12 @@ export default function OnboardingTour() {
         }
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="onboarding-step-count">
-          {t("onboarding.stepOf", { current: String(stepIndex + 1), total: String(stepCount) })}
-        </p>
+        <div className="onboarding-tooltip-top">
+          <p className="onboarding-step-count">
+            {t("onboarding.stepOf", { current: String(stepIndex + 1), total: String(stepCount) })}
+          </p>
+          <VoiceToggle />
+        </div>
         <h2 id="onboarding-title" className="onboarding-title">
           {t(step.titleKey)}
         </h2>

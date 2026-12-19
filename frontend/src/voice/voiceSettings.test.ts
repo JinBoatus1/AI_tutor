@@ -21,13 +21,14 @@ describe("voice settings", () => {
     expect(readVoiceSettings().enabled).toBe(true);
   });
 
-  it("uses the name from the profile, then the account's first name, then the email", () => {
+  it("uses the name from the profile, then the account's first name, never the email", () => {
     const s = readVoiceSettings();
-    const user = { displayName: "Ada Lovelace", email: "ada1@example.com", isAnonymous: false };
+    const user = { displayName: "Ada Lovelace", isAnonymous: false };
     expect(spokenName({ ...s, name: " Countess " }, user)).toBe("Countess");
     expect(spokenName(s, user)).toBe("Ada");
-    expect(spokenName(s, { ...user, displayName: null })).toBe("ada1");
+    expect(spokenName(s, { ...user, displayName: null })).toBe("");
     expect(spokenName(s, { ...user, isAnonymous: true })).toBe("");
+    expect(spokenName(s, { ...user, displayName: "ada1@example.com" })).toBe("");
     expect(spokenName(s, null)).toBe("");
   });
 });

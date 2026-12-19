@@ -58,6 +58,10 @@ export class CallEventReducer {
     this.h = h;
   }
 
+  get speaking(): boolean {
+    return this.tutorSpeaking;
+  }
+
   handle(ev: ServerEvent): void {
     const itemId = typeof ev.item_id === "string" ? ev.item_id : "";
     switch (ev.type) {
@@ -130,7 +134,9 @@ export class CallEventReducer {
         break;
       }
       case "error": {
-        const err = ev.error as { message?: string } | undefined;
+        const err = ev.error as { message?: string; code?: string } | undefined;
+        // interrupt() came after the words were complete, while they were still being heard.
+        if (err?.code === "response_cancel_not_active") break;
         console.warn("[Voice] server error", ev);
         this.h.onState("error", err?.message ?? "The voice service reported an error.");
         break;
@@ -243,6 +249,13 @@ export class RealtimeCall {
   sendToolResult(callId: string, output: string): void {
     this.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output } });
     this.send({ type: "response.create" });
+  }
+
+  /** Cut the tutor off mid-sentence because the student did something else; the call goes on. */
+  interrupt(): void {
+    if (!this.reducer.speaking) return;
+    this.send({ type: "response.cancel" });
+    this.send({ type: "output_audio_buffer.clear" });
   }
 
   setMuted(muted: boolean): void {

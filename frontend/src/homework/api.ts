@@ -111,6 +111,20 @@ export function createHomeworkApi(getToken: () => Promise<string | null>) {
     removeProblem: (hid: string, pid: string) => json<unknown>("DELETE", `/${hid}/problems/${pid}`),
     ask: (hid: string, pid: string, body: AskBody) =>
       json<{ messages: Message[]; status: ProblemStatus }>("POST", `/${hid}/problems/${pid}/ask`, body),
+    /** Sets a voice call about this problem up; the body carries the WebRTC offer. */
+    voiceCall: (hid: string, pid: string, body: unknown) =>
+      request(`/${hid}/problems/${pid}/voice_call`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    /** Keeps what was said in a call in the problem's main conversation. */
+    async saveSpoken(hid: string, pid: string, messages: Omit<Message, "at">[], exiting: boolean): Promise<void> {
+      const body = JSON.stringify({ messages });
+      const keepalive = new Blob([body]).size <= KEEPALIVE_MAX_BYTES;
+      const headers = { "Content-Type": "application/json" };
+      await request(`/${hid}/problems/${pid}/spoken`, { method: "POST", headers, body, keepalive }, exiting);
+    },
     removeThread: (hid: string, pid: string, tid: string) =>
       json<unknown>("DELETE", `/${hid}/problems/${pid}/threads/${tid}`),
   };

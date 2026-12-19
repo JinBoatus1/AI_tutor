@@ -336,6 +336,8 @@
 .hw-msg-actions { display: flex; gap: 10px; margin-top: 4px; }
 .hw-thinking { color: var(--ink-3); font-style: italic; font-size: 0.9rem; }
 
+.hw-voice:not(:empty) { flex: 0 0 auto; padding: 8px 10px 0; border-top: 1px solid var(--rule); }
+.hw-voice:not(:empty) + .hw-composer { border-top: 0; padding-top: 0; }
 .hw-composer { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--rule); }
 .hw-composer textarea {
   flex: 1;

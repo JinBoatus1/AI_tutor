@@ -97,3 +97,15 @@ def test_tutor_picks_up_from_the_welcome_without_greeting_again(monkeypatch):
     assert "carry on with the course" in resumed["instructions"]
     plain = _relay(monkeypatch, "/api/voice/call", body)
     assert "Start the call with a short, friendly greeting" in plain["instructions"]
+
+
+def test_narrate_reads_the_tour_and_refuses_long_text(monkeypatch):
+    fake = _Speech()
+    vw._speak.cache_clear()
+    monkeypatch.setattr(vw, "require_openai_client", lambda: fake)
+    api = TestClient(app)
+    assert api.post("/api/voice/narrate", json={"text": "Step one.", "voice": "ash"}).status_code == 200
+    assert (fake.calls[0]["input"], fake.calls[0]["voice"]) == ("Step one.", "ash")
+    assert api.post("/api/voice/narrate", json={"text": "x" * 501}).status_code == 422
+    assert api.post("/api/voice/narrate", json={"text": " "}).status_code == 400
+    vw._speak.cache_clear()

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import VoiceToggle from "./voice/VoiceToggle";
 import "./Home.css";
 
 export default function Home() {
@@ -23,6 +24,7 @@ export default function Home() {
         </div>
 
         <div className="hs-wrap">
+          <div className="hs-voice"><VoiceToggle labelled /></div>
           {/* HERO */}
           <section className="hs-hero">
             <div className="hs-hero-copy">
@@ -48,7 +50,7 @@ export default function Home() {
 
               <div className="hs-cta-row">
                 <Link to="/learning" className="hs-btn-primary">
-                  {user ? "Continue to Learning Mode" : "Start learning"} <span className="hs-arrow">→</span>
+                  {user ? "Continue to Quick Question" : "Start learning"} <span className="hs-arrow">→</span>
                 </Link>
                 {!loading && !user && <span className="hs-note">↜ free for students!</span>}
               </div>
@@ -59,7 +61,7 @@ export default function Home() {
                     Sign in
                   </button>
                   <p className="hs-microcopy">
-                    Open Learning Mode without an account. <span className="hs-dot">●</span> Sign in to save
+                    Open Quick Question without an account. <span className="hs-dot">●</span> Sign in to save
                     chats &amp; sync progress.
                   </p>
                 </div>
@@ -172,7 +174,7 @@ export default function Home() {
               <Link to="/learning" className="hs-tool">
                 <span className="hs-tab">/learning</span>
                 <div className="hs-ic">∴</div>
-                <h3>Learning Mode</h3>
+                <h3>Quick Question</h3>
                 <p>Ask in plain language. Get a textbook-matched explanation, step by step, with your topic checklist on the side.</p>
                 <span className="hs-go">Start learning <span className="hs-arrow">→</span></span>
               </Link>

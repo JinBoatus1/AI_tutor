@@ -1,5 +1,5 @@
 import { apiUrl } from "../apiBase";
-import { takeStage } from "./stage";
+import { onUserAction, takeStage } from "./stage";
 
 export interface Clip {
   text: string;
@@ -7,7 +7,7 @@ export interface Clip {
   audio: string;
 }
 
-/** "blocked": the browser refuses sound until the visitor touches the page. "stopped": something else took over. */
+/** "blocked": the browser refuses sound until the visitor touches the page. "stopped": the student did something else. */
 export type ClipEnd = "ended" | "stopped" | "blocked";
 
 async function readClip(resp: Response): Promise<Clip> {
@@ -30,6 +30,25 @@ export const fetchGreeting = (
 export const fetchSample = (voice: string, locale: string) =>
   fetch(apiUrl(`/api/voice/sample?${new URLSearchParams({ voice, locale })}`)).then(readClip);
 
+const narrations = new Map<string, Promise<Clip>>();
+
+/** One step of the tour, read aloud. Kept, so a step can be fetched ahead and replayed. */
+export function fetchNarration(text: string, voice: string): Promise<Clip> {
+  const key = `${voice}:${text}`;
+  let clip = narrations.get(key);
+  if (!clip) {
+    clip = fetch(apiUrl("/api/voice/narrate"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice }),
+    }).then(readClip);
+    clip.catch(() => narrations.delete(key));
+    narrations.set(key, clip);
+  }
+  return clip;
+}
+
+/** Plays a clip until it ends, something else speaks, or the student clicks or types anything. */
 export function playClip(clip: Clip): { done: Promise<ClipEnd>; stop: () => void } {
   const audio = new Audio(`data:audio/mpeg;base64,${clip.audio}`);
   let settle: (how: ClipEnd) => void = () => {};
@@ -41,7 +60,9 @@ export function playClip(clip: Clip): { done: Promise<ClipEnd>; stop: () => void
     finish("stopped");
   };
   const leave = takeStage(stop);
+  const unlisten = onUserAction(stop);
   const finish = (how: ClipEnd) => {
+    unlisten();
     leave();
     settle(how);
   };

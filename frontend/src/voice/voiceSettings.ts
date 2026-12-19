@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { silence } from "./stage";
 
 /** Voices the live tutor and the spoken greeting both have. Keep in sync with VOICES in backend/voice_call.py. */
 export const VOICES = ["marin", "cedar", "coral", "sage", "ash", "verse"] as const;
@@ -36,6 +37,7 @@ export function writeVoiceSettings(change: Partial<VoiceSettings>): void {
   } catch {
     /* storage unavailable: the defaults stay */
   }
+  if (change.enabled === false) silence();
   window.dispatchEvent(new Event(CHANGED));
 }
 
@@ -53,12 +55,13 @@ export function useVoiceSettings(): VoiceSettings {
   return settings;
 }
 
-/** "Bo Jin" -> "Bo", "jinb2@rpi.edu" -> "jinb2"; the name set in the profile wins. */
+/** The name set in the profile, else the account's first name ("Bo Jin" -> "Bo"), else none: never the email. */
 export function spokenName(
   settings: VoiceSettings,
-  user: { displayName: string | null; email: string; isAnonymous: boolean } | null,
+  user: { displayName: string | null; isAnonymous: boolean } | null,
 ): string {
   if (settings.name.trim()) return settings.name.trim();
   if (!user || user.isAnonymous) return "";
-  return user.displayName?.trim().split(/\s+/)[0] || user.email.split("@")[0];
+  const first = user.displayName?.trim().split(/\s+/)[0] ?? "";
+  return first.includes("@") ? "" : first;
 }
