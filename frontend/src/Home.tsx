@@ -165,7 +165,7 @@ export default function Home() {
           {/* TOOLS */}
           <section className="hs-tools">
             <div className="hs-tools-head">
-              <h2>Three ways to study.</h2>
+              <h2>Two ways to study.</h2>
               <p>pick one — they all share your progress.</p>
             </div>
             <div className="hs-tools-grid">
@@ -175,13 +175,6 @@ export default function Home() {
                 <h3>Learning Mode</h3>
                 <p>Ask in plain language. Get a textbook-matched explanation, step by step, with your topic checklist on the side.</p>
                 <span className="hs-go">Start learning <span className="hs-arrow">→</span></span>
-              </Link>
-              <Link to="/autograder" className="hs-tool">
-                <span className="hs-tab">/autograder</span>
-                <div className="hs-ic">✓</div>
-                <h3>Auto Grader</h3>
-                <p>Drop a Question PDF and an Answer PDF. Get structured, criterion-by-criterion grading on proofs and problem sets.</p>
-                <span className="hs-go">Grade a paper <span className="hs-arrow">→</span></span>
               </Link>
               <Link to="/profile" className="hs-tool">
                 <span className="hs-tab">/profile</span>
