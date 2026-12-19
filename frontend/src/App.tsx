@@ -3,6 +3,7 @@ import { API_BASE, apiBlockedByMixedContent } from "./apiBase";
 import Home from "./Home";
 import AutoGrader from "./AutoGrader";
 import LearningModel from "./LearningModel";
+import VoiceWelcome from "./voice/VoiceWelcome";
 import HomeworkPage from "./homework/HomeworkPage";
 import MyLearningBar from "./MyLearningBar";
 import UserProfile from "./UserProfile";
@@ -50,6 +51,7 @@ function AppShell() {
         <SignInModal />
         <FeedbackModal />
         <OnboardingTour />
+        <VoiceWelcome />
       </div>
     </div>
   );

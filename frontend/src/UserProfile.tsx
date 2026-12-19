@@ -4,6 +4,7 @@ import { useAuth } from "./context/AuthContext";
 import { useLocale } from "./i18n/LocaleContext";
 import { APP_LOCALES, LOCALE_NATIVE_LABELS, type AppLocale } from "./i18n/types";
 import AppearancePicker from "./profile/AppearancePicker";
+import VoicePicker from "./profile/VoicePicker";
 import {
   clearAllUploadedTextbooksFromBrowser,
   fetchTextbookOptionsFromServer,
@@ -371,6 +372,14 @@ export default function UserProfile() {
             ) : null}
           </>
         )}
+      </section>
+
+      <section className="profile-card" aria-labelledby="profile-voice-heading">
+        <h2 id="profile-voice-heading" className="profile-card-title">
+          {t("profile.voice")}
+        </h2>
+        <p className="profile-setting-desc">{t("profile.voiceDesc")}</p>
+        <VoicePicker />
       </section>
 
       <section className="profile-card" aria-labelledby="profile-appearance-heading">

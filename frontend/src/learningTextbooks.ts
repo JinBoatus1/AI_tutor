@@ -123,6 +123,15 @@ export function writeCatalogAndTree(id: string, linkLabel: string, tree: Textboo
   );
 }
 
+/** False while the student is only seeing the default book. */
+export function hasChosenTextbook(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function readSelectedTextbookId(): string {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

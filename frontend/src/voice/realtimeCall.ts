@@ -8,6 +8,8 @@
  * tutor mid-sentence when the student starts talking.
  */
 
+import { takeStage } from "./stage";
+
 export type CallState = "connecting" | "listening" | "user-speaking" | "thinking" | "speaking" | "ended" | "error";
 
 export type CallContext = {
@@ -17,6 +19,11 @@ export type CallContext = {
   /** What the student has attached and not sent yet ("a PDF named hw7.pdf"); the voice cannot see it. */
   attachmentNote?: string | null;
   locale: string;
+  voice?: string;
+  /** What the student asked for in the spoken welcome ("" = just continue); the tutor then skips its greeting. */
+  opening?: string | null;
+  /** False when the student was just asked something: wait for them to talk. */
+  speakFirst?: boolean;
 };
 
 /** The tutor asked to run a tool (e.g. write_in_chat); `args` is its JSON arguments string. */
@@ -142,6 +149,7 @@ export class RealtimeCall {
   private timer: number | null = null;
   private reducer: CallEventReducer;
   private ended = false;
+  private leaveStage: () => void = () => {};
   private h: CallHandlers;
   private post: (body: unknown) => Promise<Response>;
 
@@ -152,6 +160,7 @@ export class RealtimeCall {
   }
 
   async start(ctx: CallContext): Promise<void> {
+    this.leaveStage = takeStage(() => this.stop());
     this.h.onState("connecting");
     try {
       this.mic = await navigator.mediaDevices.getUserMedia({
@@ -187,8 +196,8 @@ export class RealtimeCall {
     };
     dc.onopen = () => {
       this.h.onState("listening");
-      // The instructions ask the tutor to open with a short greeting.
-      this.send({ type: "response.create" });
+      // The instructions say how the tutor opens the call.
+      if (ctx.speakFirst !== false) this.send({ type: "response.create" });
     };
 
     try {
@@ -201,6 +210,8 @@ export class RealtimeCall {
         lesson_section: ctx.lessonSection,
         attachment_note: ctx.attachmentNote ?? null,
         locale: ctx.locale,
+        voice: ctx.voice ?? null,
+        opening: ctx.opening ?? null,
       });
       const data = (await resp.json().catch(() => ({}))) as { sdp?: string; detail?: string };
       if (!resp.ok || !data.sdp) {
@@ -257,6 +268,7 @@ export class RealtimeCall {
   }
 
   private cleanup(): void {
+    this.leaveStage();
     if (this.timer) window.clearTimeout(this.timer);
     this.timer = null;
     try {

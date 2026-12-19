@@ -1,0 +1,61 @@
+/* The spoken welcome: a small card at the top of the page, over whatever is open. */
+.voice-welcome {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 60;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  padding: 16px 18px 14px;
+  border: 1px solid var(--teal-edge);
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: var(--sh-float);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.voice-welcome-text { margin: 0 28px 12px 0; font-size: 1rem; line-height: 1.5; }
+.voice-welcome-hint { margin: 0 0 10px; font-size: 0.86rem; color: var(--ink-3); }
+.voice-welcome-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.voice-welcome-close:hover { background: var(--track); color: var(--ink); }
+.voice-welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.voice-welcome-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--teal-edge);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--teal);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.voice-welcome-btn:hover { background: var(--teal-tint); }
+.voice-welcome-btn--main { border-color: var(--teal-fill); background: var(--teal-fill); color: var(--on-teal); }
+.voice-welcome-btn--main:hover { background: var(--teal-press); }
+.voice-welcome-off {
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.voice-welcome-off:hover { color: var(--ink); }

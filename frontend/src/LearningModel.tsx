@@ -13,7 +13,7 @@ import {
 import MarkdownMessage from "./MarkdownMessage";
 import { getOrCreateStudentId } from "./utils/studentId";
 import { useAuth } from "./context/AuthContext";
-import { useSessionBridge } from "./context/SessionBridge";
+import { useSessionBridge, type ResumeRequest } from "./context/SessionBridge";
 import { type OutlineSectionPreviewDetail } from "./LearningBarPanel";
 import {
   SectionNoteButton,
@@ -48,6 +48,8 @@ import { LESSON_STEP_SCROLL_TARGETS } from "./onboarding/onboardingSteps";
 import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
 import { VoiceCallBar, VoiceCallButton } from "./voice/VoiceCall";
 import { useVoiceCall } from "./voice/useVoiceCall";
+import { writeLastStudied } from "./voice/lastStudied";
+import { useVoiceSettings } from "./voice/voiceSettings";
 import type { CallHandlers, ToolCall } from "./voice/realtimeCall";
 import { useBlockStrayFileDrops, useFileDrop } from "./chat/fileDrop";
 
@@ -189,6 +191,7 @@ export default function LearningModel() {
     preview: (d: OutlineSectionPreviewDetail) => void;
   }>({ load: () => {}, newChat: () => {}, preview: () => {} });
   const pendingSelectRef = useRef<string | null>(null);
+  const [resume, setResume] = useState<ResumeRequest | null>(null);
   useEffect(() => { bridge.publishActive(sessionId); }, [sessionId, bridge]);
   useEffect(() => { bridge.publishRefresh(refreshTrigger); }, [refreshTrigger, bridge]);
   useEffect(
@@ -196,6 +199,7 @@ export default function LearningModel() {
       select: (sid) => sessionApiRef.current.load(sid),
       newChat: () => sessionApiRef.current.newChat(),
       previewSection: (d) => sessionApiRef.current.preview(d),
+      resume: setResume,
     }),
     [bridge]
   );
@@ -204,6 +208,7 @@ export default function LearningModel() {
     if (p?.kind === "new") sessionApiRef.current.newChat();
     else if (p?.kind === "select") pendingSelectRef.current = p.sid;
     else if (p?.kind === "preview") sessionApiRef.current.preview(p.detail);
+    else if (p?.kind === "resume") setResume(p.resume);
     // run once on mount; applies a request made from the sidebar on another page
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -245,6 +250,11 @@ export default function LearningModel() {
     );
   }, [dataMatchedTopic, publishSection]);
   useEffect(() => () => publishSection(null), [publishSection]);
+  useEffect(() => {
+    if (!dataMatchedTopic) return;
+    const { bookId, name, startBook, endBook } = dataMatchedTopic;
+    writeLastStudied({ bookId, title: name, startBook, endBook });
+  }, [dataMatchedTopic]);
   // Client-side trigger for Practice mode (eng-review #2/#3): captured synchronously
   // from the outline click, NOT from the server-set dataMatchedTopic.
   const [activeSectionTitle, setActiveSectionTitle] = useState<string | null>(null);
@@ -916,16 +926,33 @@ export default function LearningModel() {
   voiceToolResultRef.current = voice.sendToolResult;
   const voiceSectionHint =
     dataMatchedTopic?.sectionHint ?? (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
-  const startVoiceCall = () => {
+  const voiceSettings = useVoiceSettings();
+  const startVoiceCall = (welcomed?: { opening: string; sectionHint: string }) => {
     if (chatCollapsed) expandChatPanel();
     voice.start({
       textbookId,
-      sectionHint: voiceSectionHint || null,
+      sectionHint: (welcomed ? welcomed.sectionHint : voiceSectionHint) || null,
       lessonSection: lessonActive ? lessonPart : null,
       attachmentNote: describeAttachments(pdfAttachment?.name ?? null, attachedImages.length),
       locale,
+      voice: voiceSettings.voice,
+      opening: welcomed?.opening ?? null,
     });
   };
+  // The spoken welcome sent the student here: open where they left off, once its book is the open one.
+  const startVoiceCallRef = useRef(startVoiceCall);
+  startVoiceCallRef.current = startVoiceCall;
+  useEffect(() => {
+    if (!resume || resume.bookId !== textbookId) return;
+    setResume(null);
+    const { section, request } = resume;
+    const sectionHint = section ? sectionTokenFromTitle(section.title) || "" : "";
+    if (section) {
+      const { title, startBook, endBook } = section;
+      sessionApiRef.current.preview({ sectionTitle: title, path: sectionHint, startBook, endBook, sectionHint });
+    }
+    if (request !== null) startVoiceCallRef.current({ opening: request, sectionHint });
+  }, [resume, textbookId]);
   // Keep the tutor up to date as the student moves around during a call.
   const voiceActiveRef = useRef(false);
   voiceActiveRef.current = voice.active;
@@ -2003,7 +2030,9 @@ export default function LearningModel() {
             </div>
           )}
           <div className="input-row">
-            <VoiceCallButton call={voice} onStart={startVoiceCall} disabled={isAwaitingReply} />
+            {voiceSettings.enabled || voice.active ? (
+              <VoiceCallButton call={voice} onStart={() => startVoiceCall()} disabled={isAwaitingReply} />
+            ) : null}
             <button
               type="button"
               className="input-icon-btn"

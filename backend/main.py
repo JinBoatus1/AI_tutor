@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from api_routes import router as api_router
 from voice_call import router as voice_router
+from voice_welcome import router as voice_welcome_router
 from eval_routes import router as eval_router
 from homework import router as homework_router
 import database
@@ -41,6 +42,7 @@ def startup():
 app.include_router(api_router)
 app.include_router(eval_router)
 app.include_router(voice_router)
+app.include_router(voice_welcome_router)
 app.include_router(homework_router)
 
 _BACKEND_DIR = Path(__file__).resolve().parent
