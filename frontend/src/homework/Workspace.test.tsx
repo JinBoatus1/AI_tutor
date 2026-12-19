@@ -117,6 +117,17 @@ describe("Workspace", () => {
     expect(api.saveApproach.mock.invocationCallOrder[0]).toBeLessThan(api.ask.mock.invocationCallOrder[0]);
   });
 
+  it("shows one Side question tab, not two, until the question is asked", async () => {
+    setup();
+    const tabs = () => [...document.querySelectorAll(".hw-tabs button")].map((b) => b.textContent);
+    expect(tabs()).toEqual(["Main conversation", "+ Side question"]);
+    fireEvent.click(screen.getByRole("button", { name: "+ Side question" }));
+    expect(tabs()).toEqual(["Main conversation", "Side question"]);
+    send(side(), "Why a ring?");
+    await side().findByText("Reply to Why a ring?");
+    expect(tabs()).toEqual(["Main conversation", "Why a ring?", "+ Side question"]);
+  });
+
   it("still shows a question, and then its reply, after leaving and coming back", async () => {
     let reply!: (v: { messages: Message[]; status: "in_progress" }) => void;
     const api = setup();

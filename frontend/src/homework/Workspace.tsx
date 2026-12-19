@@ -300,8 +300,10 @@ export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props
   const side = sides.find((t) => t.id === openSide[problem.id]);
   const sideTitle = (t: (typeof sides)[number]) => {
     const text = t.messages[0]?.text ?? pending[`${problem.id}:${t.id}`] ?? t.quote;
-    return text.replace(/\s+/g, " ").trim() || s.sideThread;
+    return text.replace(/\s+/g, " ").trim();
   };
+  // A blank side question is the new one already; a second button of the same name would only repeat it.
+  const hasBlankSide = sides.some((t) => !sideTitle(t));
   const threadProps = (tid: string, quote: string) => {
     const key = `${problem.id}:${tid}`;
     return {
@@ -443,13 +445,15 @@ export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props
                 key={t.id}
                 className="hw-chip hw-chip--side"
                 aria-pressed={t.id === side?.id}
-                title={sideTitle(t)}
+                title={sideTitle(t) || s.sideThread}
                 onClick={() => setOpenSide((m) => ({ ...m, [problem.id]: t.id }))}
               >
-                {sideTitle(t)}
+                {sideTitle(t) || s.sideThread}
               </button>
             ))}
-            <button type="button" className="hw-chip hw-chip--new" onClick={() => openSideThread("")}>+ {s.newSide}</button>
+            {hasBlankSide ? null : (
+              <button type="button" className="hw-chip hw-chip--new" onClick={() => openSideThread("")}>+ {s.newSide}</button>
+            )}
           </div>
           <div className={`hw-threads${side ? " has-side" : ""}`}>
             <ThreadPane
