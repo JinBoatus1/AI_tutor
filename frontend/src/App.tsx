@@ -3,6 +3,7 @@ import { API_BASE, apiBlockedByMixedContent } from "./apiBase";
 import Home from "./Home";
 import AutoGrader from "./AutoGrader";
 import LearningModel from "./LearningModel";
+import HomeworkPage from "./homework/HomeworkPage";
 import MyLearningBar from "./MyLearningBar";
 import UserProfile from "./UserProfile";
 import Grades from "./Grades";
@@ -38,6 +39,8 @@ function AppShell() {
             <Route path="/" element={<Home />} />
             <Route path="/autograder" element={<AutoGrader />} />
             <Route path="/learning" element={<LearningModel />} />
+            <Route path="/homework" element={<HomeworkPage />} />
+            <Route path="/homework/:homeworkId" element={<HomeworkPage />} />
             <Route path="/learning-bar" element={<MyLearningBar />} />
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/grades" element={<Grades />} />

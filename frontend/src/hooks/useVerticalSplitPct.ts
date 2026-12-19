@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 function readStoredPct(key: string, fallback: number, min: number, max: number): number {
   try {
@@ -18,7 +18,10 @@ type UseVerticalSplitPctOptions = {
   maxPct: number;
 };
 
-/** Drag a horizontal splitter to set top pane height as % of container. */
+/**
+ * Drag a horizontal splitter to set top pane height as % of container. Start it from onMouseDown,
+ * or from onPointerDown (with `touch-action: none` on the splitter) to support touch as well.
+ */
 export function useVerticalSplitPct({
   storageKey,
   defaultPct,
@@ -43,7 +46,7 @@ export function useVerticalSplitPct({
   );
 
   const handleMove = useCallback(
-    (e: MouseEvent) => {
+    (e: PointerEvent) => {
       const start = dragRef.current;
       const el = containerRef.current;
       if (!start || !el) return;
@@ -58,17 +61,19 @@ export function useVerticalSplitPct({
 
   const handleEnd = useCallback(() => {
     dragRef.current = null;
-    window.removeEventListener("mousemove", handleMove);
-    window.removeEventListener("mouseup", handleEnd);
+    window.removeEventListener("pointermove", handleMove);
+    window.removeEventListener("pointerup", handleEnd);
+    window.removeEventListener("pointercancel", handleEnd);
     persist(pctRef.current);
   }, [handleMove, persist]);
 
   const onResizeStart = useCallback(
-    (e: ReactMouseEvent) => {
+    (e: { clientY: number; preventDefault: () => void }) => {
       e.preventDefault();
       dragRef.current = { startY: e.clientY, startPct: pct };
-      window.addEventListener("mousemove", handleMove);
-      window.addEventListener("mouseup", handleEnd);
+      window.addEventListener("pointermove", handleMove);
+      window.addEventListener("pointerup", handleEnd);
+      window.addEventListener("pointercancel", handleEnd);
     },
     [pct, handleMove, handleEnd]
   );
@@ -76,8 +81,9 @@ export function useVerticalSplitPct({
   useEffect(() => {
     return () => {
       dragRef.current = null;
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleEnd);
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleEnd);
     };
   }, [handleMove, handleEnd]);
 
