@@ -349,7 +349,7 @@ export default function Sidebar() {
 
         <div className="sb-group-label sb-group-label--gap">{t("sidebar.study")}</div>
 
-        {/* Learning Progress (was Aquarius's "syllabus") — the real panel, bridged to Learning Mode */}
+        {/* Course Materials (was Aquarius's "syllabus") — the real panel, bridged to Learning Mode */}
         <div
           className={`sb-section sb-section--progress${openProgress ? " is-open" : ""}${
             openProgress && progressHeight != null ? " is-sized" : ""
@@ -358,7 +358,7 @@ export default function Sidebar() {
         >
           <button className="sb-section-head" onClick={toggleProgress} aria-expanded={openProgress}>
             <span className="sb-link-ic">{I.progress}</span>
-            <span className="sb-link-label">{t("sidebar.learningProgress")}</span>
+            <span className="sb-link-label">{t("sidebar.courseMaterials")}</span>
             <span className="sb-caret">{I.chevron}</span>
           </button>
           <div className="sb-section-body">

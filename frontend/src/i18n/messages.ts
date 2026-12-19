@@ -16,7 +16,7 @@ const EN = {
   "profile.notSignedIn": "You are not signed in. Sign in to save chat history and sync learning progress.",
   "profile.textbooks": "Textbooks and outlines",
   "profile.textbooksDesc":
-    "When you pick a textbook, the learning progress bar and all outline / PDF references in Learning Mode switch to that book. After you upload a PDF, the server checks that it is a real textbook or course book, then builds an outline JSON in the same shape as FOCS (nested objects and page numbers). Other PDF types are not accepted here.",
+    "When you pick a textbook, Course Materials and all outline / PDF references in Learning Mode switch to that book. After you upload a PDF, the server checks that it is a real textbook or course book, then builds an outline JSON in the same shape as FOCS (nested objects and page numbers). Other PDF types are not accepted here.",
   "profile.signInToUpload": "Sign in to upload your own PDF and save it to your account.",
   "profile.currentTextbook": "Current textbook",
   "profile.deleteUpload": "Delete this uploaded textbook",
@@ -63,7 +63,7 @@ const EN = {
   "sidebar.grades": "Grades",
   "sidebar.autoGrader": "Auto Grader",
   "sidebar.profile": "My profile",
-  "sidebar.learningProgress": "Learning Progress",
+  "sidebar.courseMaterials": "Course Materials",
   "sidebar.history": "History",
   "sidebar.signIn": "Sign in",
   "sidebar.signInPrompt": "Sign in to save chats & track progress",
@@ -317,7 +317,7 @@ const EN = {
   "note.askAi": 'Ask AI: What is "{term}"?',
   "note.inTheBook": "In the book ·",
 
-  "onboarding.progressTitle": "Learning Progress",
+  "onboarding.progressTitle": "Course Materials",
   "onboarding.progressBody":
     "Browse the outline and mark sections learned. Click a section title to load book pages in the center.",
   "onboarding.historyTitle": "Chat history",
@@ -448,7 +448,7 @@ const ZH: Record<MessageKey, string> = {
   "profile.notSignedIn": "您尚未登录。登录后可保存聊天记录并同步学习进度。",
   "profile.textbooks": "教材与大纲",
   "profile.textbooksDesc":
-    "选择教材后，学习进度条以及学习模式中的大纲与 PDF 引用都会切换到该书。上传 PDF 后，服务器会校验是否为真实教材或课程用书，并生成与 FOCS 相同结构的大纲 JSON（嵌套对象与页码）。此处不接受其他类型的 PDF。",
+    "选择教材后，课程资料以及学习模式中的大纲与 PDF 引用都会切换到该书。上传 PDF 后，服务器会校验是否为真实教材或课程用书，并生成与 FOCS 相同结构的大纲 JSON（嵌套对象与页码）。此处不接受其他类型的 PDF。",
   "profile.signInToUpload": "登录后可上传 PDF 并保存到您的账号。",
   "profile.currentTextbook": "当前教材",
   "profile.deleteUpload": "删除此上传教材",
@@ -493,7 +493,7 @@ const ZH: Record<MessageKey, string> = {
   "sidebar.grades": "成绩",
   "sidebar.autoGrader": "自动批改",
   "sidebar.profile": "我的资料",
-  "sidebar.learningProgress": "学习进度",
+  "sidebar.courseMaterials": "课程资料",
   "sidebar.history": "对话历史",
   "sidebar.signIn": "登录",
   "sidebar.signInPrompt": "登录后可保存对话、同步学习进度",
@@ -739,7 +739,7 @@ const ZH: Record<MessageKey, string> = {
   "note.askAi": "向 AI 提问：什么是「{term}」？",
   "note.inTheBook": "书中此处 ·",
 
-  "onboarding.progressTitle": "学习进度",
+  "onboarding.progressTitle": "课程资料",
   "onboarding.progressBody": "浏览大纲并标记已学章节。点击某一节标题，在中间加载教材页面。",
   "onboarding.historyTitle": "聊天记录",
   "onboarding.historyBody": "随时回到之前的辅导会话。",
@@ -861,7 +861,7 @@ const ES: Record<MessageKey, string> = {
     "No has iniciado sesión. Inicia sesión para guardar el historial y sincronizar el progreso.",
   "profile.textbooks": "Libros y esquemas",
   "profile.textbooksDesc":
-    "Al elegir un libro, la barra de progreso y las referencias de esquema/PDF en Modo de aprendizaje cambian a ese libro. Tras subir un PDF, el servidor verifica que sea un libro de texto real y genera un esquema JSON con la misma forma que FOCS. Otros PDF no se aceptan aquí.",
+    "Al elegir un libro, Material del curso y las referencias de esquema/PDF en Modo de aprendizaje cambian a ese libro. Tras subir un PDF, el servidor verifica que sea un libro de texto real y genera un esquema JSON con la misma forma que FOCS. Otros PDF no se aceptan aquí.",
   "profile.signInToUpload": "Inicia sesión para subir tu PDF y guardarlo en tu cuenta.",
   "profile.currentTextbook": "Libro actual",
   "profile.deleteUpload": "Eliminar este libro subido",
@@ -909,7 +909,7 @@ const ES: Record<MessageKey, string> = {
   "sidebar.grades": "Calificaciones",
   "sidebar.autoGrader": "Corrector automático",
   "sidebar.profile": "Mi perfil",
-  "sidebar.learningProgress": "Progreso de aprendizaje",
+  "sidebar.courseMaterials": "Material del curso",
   "sidebar.history": "Historial",
   "sidebar.signIn": "Iniciar sesión",
   "sidebar.signInPrompt": "Inicia sesión para guardar tus chats y tu progreso",
@@ -1163,7 +1163,7 @@ const ES: Record<MessageKey, string> = {
   "note.askAi": 'Preguntar a la IA: ¿Qué es "{term}"?',
   "note.inTheBook": "En el libro ·",
 
-  "onboarding.progressTitle": "Progreso de aprendizaje",
+  "onboarding.progressTitle": "Material del curso",
   "onboarding.progressBody":
     "Explora el índice y marca lo aprendido. Haz clic en una sección para cargar sus páginas en el centro.",
   "onboarding.historyTitle": "Historial de chat",
