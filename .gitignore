@@ -166,6 +166,9 @@ backend/data/books/*/book.pdf
 backend/data/books/*/.book.pdf.*.part
 backend/data/books/*/.build/
 
+# Students' uploaded homework (local fallback when MONGODB_URI is unset)
+backend/data/homework/
+
 # Frontend specific
 frontend/node_modules/
 frontend/dist/

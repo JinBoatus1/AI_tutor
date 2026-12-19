@@ -49,3 +49,13 @@ def feedback():
 def chat_memory():
     """Return the chat_memory collection (one record per exchange, for earlier-history retrieval), or None."""
     return _db["chat_memory"] if _db is not None else None
+
+
+def homework():
+    """Return the homework collection (one doc per uploaded assignment), or None."""
+    return _db["homework"] if _db is not None else None
+
+
+def homework_pages():
+    """Return the homework_pages collection (one JPEG per page), or None."""
+    return _db["homework_pages"] if _db is not None else None
