@@ -225,6 +225,19 @@ describe("Workspace", () => {
       expect(box().value).toBe("Second step\n\nLast step");
     });
 
+    it("clears everything in one click, saves that, and gives it back on undo", async () => {
+      const api = withApproach();
+      click(pane().getByText("First step")); // also with a paragraph open
+      fireEvent.click(pane().getByRole("button", { name: "Clear" }));
+      expect(box().value).toBe("");
+      await waitFor(() => expect(api.saveApproach).toHaveBeenLastCalledWith("h1", "p1", "", false));
+      fireEvent.click(pane().getByRole("button", { name: "Undo clear" }));
+      expect(pane().getByText("First step")).toBeInTheDocument();
+      expect(pane().getByText("Third step")).toBeInTheDocument();
+      expect(pane().queryByRole("button", { name: "Undo clear" })).toBeNull();
+      await waitFor(() => expect(api.saveApproach.mock.lastCall?.[2]).toContain("Second step"));
+    });
+
     it("continues the last paragraph when clicking below the text", () => {
       withApproach();
       click(pane().getByText("First step").closest(".hw-approach-body")!);

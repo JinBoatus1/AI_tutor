@@ -27,16 +27,16 @@
 .sb-toggle svg { width: 20px; height: 20px; }
 .sb-toggle:hover { background: var(--track); color: var(--ink); }
 .sb-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-/* Collapsed rail: the menu button grows a small caption so it is clear how to reopen the sidebar. */
-.sb--collapsed .sb-toggle {
-  width: 60px; height: auto; flex: 0 0 auto; padding: 6px 2px; gap: 3px;
-  border-color: var(--teal-edge); background: var(--teal-tint); color: var(--teal);
+/* Collapsed rail: the whole rail opens it, and a round arrow halfway down its edge says so. */
+.sb--collapsed { position: relative; z-index: 5; overflow: visible; cursor: pointer; }
+.sb-expand {
+  position: absolute; top: 50%; right: -14px; width: 28px; height: 28px; padding: 0; transform: translateY(-50%);
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--sheet); border: 1px solid var(--teal-edge); border-radius: 50%; color: var(--teal);
+  box-shadow: var(--sh-raised); transition: background 0.15s, border-color 0.15s;
 }
-.sb--collapsed .sb-toggle:hover { background: var(--teal-tint); border-color: var(--teal); }
-.sb-toggle-hint {
-  font-family: var(--sans); font-size: 10px; font-weight: 600; line-height: 1.15; text-align: center;
-  white-space: normal;
-}
+.sb-expand svg { width: 15px; height: 15px; }
+.sb--collapsed:hover .sb-expand { background: var(--teal-tint); border-color: var(--teal); }
 .sb-tour-btn {
   margin-left: auto;
   flex: 0 0 auto;
@@ -323,6 +323,7 @@
 .sb--collapsed .sb-section--hist.is-open .sb-section-body { display: none; }
 
 @media (max-width: 760px) {
+  .sb-expand { display: none; } /* the rail is all there is on a phone */
   .sb { --sb-w: var(--sb-w-collapsed); }
   .sb:not(.sb--collapsed) .sb-group-label,
   .sb:not(.sb--collapsed) .sb-hw,
