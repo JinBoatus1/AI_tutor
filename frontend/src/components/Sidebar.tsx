@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/LocaleContext";
 import { useFeedback } from "../feedback/FeedbackContext";
 import SidebarHistory from "./SidebarHistory";
 import SidebarHomework from "../homework/SidebarHomework";
+import { useCollapseOnWork } from "../homework/useCollapseOnWork";
 import LearningBarPanel, { type OutlineSectionPreviewDetail } from "../LearningBarPanel";
 import { useSessionBridge } from "../context/SessionBridge";
 import { useOnboarding } from "../context/OnboardingContext";
@@ -139,6 +140,8 @@ export default function Sidebar() {
   const [studentId] = useState(() => getOrCreateStudentId());
   const onLearning = location.pathname.startsWith("/learning");
   const [collapsed, setCollapsed] = useState<boolean>(() => localStorage.getItem("sidebar-collapsed") === "1");
+  // Working on a homework makes room for it. Not persisted: "sidebar-collapsed" keeps the student's own choice.
+  useCollapseOnWork(location.pathname.startsWith("/homework") && !tourActive, () => setCollapsed(true));
 
   const previewSection = (detail: OutlineSectionPreviewDetail) => {
     bridge.previewSection(detail);

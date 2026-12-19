@@ -41,6 +41,8 @@ const EN = {
   numberLabel: "Number",
   statementLabel: "Problem text (Markdown, $LaTeX$)",
   approach: "My approach",
+  clickToEdit: "Click any paragraph to edit it",
+  editAll: "Edit all",
   approachPlaceholder:
     "Write your plan and steps here. It stays in view, and the tutor reads it.\nUse $x^2$ for math, or pin a tutor reply here.",
   saving: "Saving…",
@@ -111,6 +113,8 @@ const ZH: HomeworkStrings = {
   numberLabel: "题号",
   statementLabel: "题目内容（支持 Markdown 和 $LaTeX$）",
   approach: "我的思路",
+  clickToEdit: "点一下任意一段即可修改",
+  editAll: "编辑全文",
   approachPlaceholder:
     "在这里写你的思路和步骤。它会一直显示在上方，老师也能看到。\n公式用 $x^2$，也可以把老师的回答钉到这里。",
   saving: "保存中…",
@@ -179,6 +183,8 @@ const ES: HomeworkStrings = {
   numberLabel: "Número",
   statementLabel: "Enunciado (Markdown, $LaTeX$)",
   approach: "Mi planteamiento",
+  clickToEdit: "Haz clic en un párrafo para editarlo",
+  editAll: "Editar todo",
   approachPlaceholder:
     "Escribe aquí tu plan y tus pasos. Siempre queda a la vista y el tutor lo lee.\nUsa $x^2$ para fórmulas, o fija aquí una respuesta del tutor.",
   saving: "Guardando…",

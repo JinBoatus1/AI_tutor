@@ -224,6 +224,27 @@
 .hw-approach-input:focus-visible { outline-offset: -2px; border-radius: 0 0 12px 12px; }
 .hw-approach-input::placeholder { color: var(--ink-3); }
 
+/* One paragraph of the approach: click it and only it turns into a text box. */
+.hw-approach-body { cursor: text; }
+.hw-block { margin: 0 -8px; padding: 1px 8px; border-radius: 6px; }
+.hw-block:hover { background: var(--track); }
+.hw-block-input {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  margin: 4px -8px;
+  padding: 6px 8px;
+  border: 1px solid var(--teal-edge);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink-body);
+  font-family: var(--sans);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  resize: none;
+  overflow: hidden;
+}
+
 .hw-editor {
   min-height: 0;
   display: flex;

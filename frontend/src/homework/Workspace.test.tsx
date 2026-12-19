@@ -9,6 +9,7 @@ vi.mock("../context/AuthContext", () => ({ useAuth: () => ({}) }));
 import type { Homework, HomeworkApi, Message, Problem } from "./api";
 import { openAsks } from "./asks";
 import { createApproachSaver } from "./approachSaver";
+import { splitBlocks } from "./blocks";
 import { nextUnsolved } from "./nextUnsolved";
 import { rangeToMarkdown } from "./quote";
 import MarkdownMessage from "../MarkdownMessage";
@@ -184,6 +185,57 @@ describe("Workspace", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "My approach" }), { target: { value: "Last words" } });
     fireEvent(window, new Event("pagehide"));
     expect(api.saveApproach).toHaveBeenCalledWith("h1", "p1", "Last words", true);
+  });
+
+  describe("editing the approach in place", () => {
+    const withApproach = () => {
+      const hw = homework();
+      hw.problems[0].approach = "First step\n\nSecond step\n\nThird step";
+      return setup(hw);
+    };
+    const pane = () => within(screen.getByRole("region", { name: "My approach" }));
+    const click = (el: Element) => {
+      fireEvent.pointerDown(el);
+      const box = pane().queryByRole("textbox");
+      if (box && !box.contains(el)) fireEvent.blur(box);
+      fireEvent.click(el);
+    };
+    const box = () => pane().getByRole("textbox") as HTMLTextAreaElement;
+
+    it("turns only the clicked paragraph into a text box", () => {
+      const api = withApproach();
+      click(pane().getByText("Second step"));
+      expect(box().value).toBe("Second step");
+      expect(pane().getByText("First step")).toBeTruthy();
+      fireEvent.change(box(), { target: { value: "Use parts" } });
+      fireEvent.blur(box());
+      expect(pane().queryByRole("textbox")).toBeNull();
+      expect(api.saveApproach).toHaveBeenLastCalledWith("h1", "p1", "First step\n\nUse parts\n\nThird step", false);
+    });
+
+    it("moves straight to another paragraph, also when the first was emptied", () => {
+      withApproach();
+      click(pane().getByText("First step"));
+      fireEvent.change(box(), { target: { value: "" } });
+      click(pane().getByText("Third step"));
+      expect(box().value).toBe("Third step");
+      fireEvent.change(box(), { target: { value: "Last step" } });
+      fireEvent.blur(box());
+      fireEvent.click(pane().getByRole("button", { name: "Edit all" }));
+      expect(box().value).toBe("Second step\n\nLast step");
+    });
+
+    it("continues the last paragraph when clicking below the text", () => {
+      withApproach();
+      click(pane().getByText("First step").closest(".hw-approach-body")!);
+      expect(box().value).toBe("Third step");
+    });
+  });
+
+  it("splits into paragraphs without cutting formulas, code or list items", () => {
+    const parts = ["Intro\nline two", "$$\na\n\n+ b\n$$", "1. one\n\n   more of one", "```\nx\n\ny\n```", "End"];
+    const text = parts.join("\n\n");
+    expect(splitBlocks(text).map((b) => text.slice(b.start, b.end))).toEqual(parts);
   });
 
   it("marks problems solved, moves on, and finishes", async () => {
