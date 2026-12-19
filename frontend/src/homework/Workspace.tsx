@@ -12,6 +12,7 @@ import { ApproachPane, ProblemEditor, StatementPane } from "./ProblemPane";
 import { rangeToMarkdown } from "./quote";
 import { homeworkStrings } from "./strings";
 import ThreadPane from "./ThreadPane";
+import { useProblemVoice } from "./useProblemVoice";
 
 const SPLIT_MIN = 18;
 const SPLIT_MAX = 75;
@@ -45,7 +46,7 @@ type Props = {
 };
 
 export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const s = homeworkStrings(locale);
   const navigate = useNavigate();
   const hid = initial.id;
@@ -174,7 +175,31 @@ export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props
       return api.ask(hid, pid, { message, thread_id: tid, quote, locale });
     });
     void follow(asked);
+    return asked;
   };
+
+  const voice = useProblemVoice({
+    hid,
+    problem,
+    api,
+    beforeCall: (pid) => saver.flush(pid),
+    onSpoken: (pid, messages) =>
+      changeProblem(pid, (p) => ({
+        ...p,
+        status: p.status === "todo" ? "in_progress" : p.status,
+        threads: p.threads.map((t) => (t.id === MAIN_THREAD ? { ...t, messages: [...t.messages, ...messages] } : t)),
+      })),
+    onError: (e) => setNotice(errorMessage(e)),
+    askWritten: async (pid, question) => {
+      if (pending[`${pid}:${MAIN_THREAD}`] !== undefined) return null;
+      try {
+        const { messages } = await ask(pid, MAIN_THREAD, "", t("voice.writtenRequest", { question })).result;
+        return messages.at(-1)?.text ?? null;
+      } catch {
+        return null; // shown under the conversation, like any failed question
+      }
+    },
+  });
 
   const openSideThread = (quote: string) => {
     const pid = problem.id;
@@ -285,7 +310,10 @@ export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props
       error: errors[key],
       draft: drafts[key] ?? "",
       onDraft: (text: string) => setDrafts((m) => ({ ...m, [key]: text })),
-      onSend: (text: string) => ask(problem.id, tid, quote, text),
+      onSend: (text: string) => {
+        voice.call.interrupt();
+        ask(problem.id, tid, quote, text);
+      },
       onPin: pin,
     };
   };
@@ -429,6 +457,7 @@ export default function Workspace({ initial, api, initialAsks = NO_ASKS }: Props
               {...threadProps(MAIN_THREAD, "")}
               thread={main}
               side={false}
+              voice={voice}
               onAskAbout={openSideThread}
             />
             {side ? (

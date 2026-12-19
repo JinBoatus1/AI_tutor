@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLocale } from "../i18n/LocaleContext";
 import { useFeedback } from "../feedback/FeedbackContext";
 import SidebarHistory from "./SidebarHistory";
+import VoiceToggle from "../voice/VoiceToggle";
 import SidebarHomework from "../homework/SidebarHomework";
 import { useCollapseOnWork } from "../homework/useCollapseOnWork";
 import LearningBarPanel, { type OutlineSectionPreviewDetail } from "../LearningBarPanel";
@@ -90,6 +91,8 @@ const TABS: Tab[] = [
 
 const SIDEBAR_PROGRESS_OPEN_KEY = "sidebar-open-progress";
 const SIDEBAR_HISTORY_OPEN_KEY = "sidebar-open-history";
+/** Hidden until chats are saved on the server again; then also restore the tour's "history" step. */
+const SHOW_HISTORY: boolean = false;
 const SIDEBAR_PROGRESS_H_KEY = "sidebar-progress-height";
 const PROGRESS_MIN_H = 160;
 const HISTORY_MIN_RESERVE = 56;
@@ -153,7 +156,7 @@ export default function Sidebar() {
   };
 
   const [openProgress, setOpenProgress] = useState(() => readSidebarSectionOpen(SIDEBAR_PROGRESS_OPEN_KEY));
-  const [openHistory, setOpenHistory] = useState(() => readSidebarSectionOpen(SIDEBAR_HISTORY_OPEN_KEY));
+  const [openHistory, setOpenHistory] = useState(() => SHOW_HISTORY && readSidebarSectionOpen(SIDEBAR_HISTORY_OPEN_KEY));
   const [progressHeight, setProgressHeight] = useState<number | null>(() => readSidebarProgressHeight());
   const shellRef = useRef<HTMLDivElement>(null);
   const progressEmbedRef = useRef<HTMLDivElement>(null);
@@ -327,6 +330,7 @@ export default function Sidebar() {
           <span className="sb-tour-ic">{I.tour}</span>
           <span className="sb-tour-label">{t("onboarding.restartShort")}</span>
         </button>
+        <VoiceToggle />
       </div>
 
       <div className="sb-shell" ref={shellRef}>
@@ -397,19 +401,21 @@ export default function Sidebar() {
         </div>
 
         {/* History (our "recent") */}
-        <div
-          className={`sb-section sb-section--hist${openHistory ? " is-open" : ""}`}
-          data-onboarding="history"
-        >
-          <button ref={historyHeadRef} className="sb-section-head" onClick={toggleHistory} aria-expanded={openHistory}>
-            <span className="sb-link-ic">{I.history}</span>
-            <span className="sb-link-label">{t("sidebar.history")}</span>
-            <span className="sb-caret">{I.chevron}</span>
-          </button>
-          <div className="sb-section-body">
-            {user ? <SidebarHistory /> : <div className="sb-empty">{t("sidebar.signInHistory")}</div>}
+        {SHOW_HISTORY ? (
+          <div
+            className={`sb-section sb-section--hist${openHistory ? " is-open" : ""}`}
+            data-onboarding="history"
+          >
+            <button ref={historyHeadRef} className="sb-section-head" onClick={toggleHistory} aria-expanded={openHistory}>
+              <span className="sb-link-ic">{I.history}</span>
+              <span className="sb-link-label">{t("sidebar.history")}</span>
+              <span className="sb-caret">{I.chevron}</span>
+            </button>
+            <div className="sb-section-body">
+              {user ? <SidebarHistory /> : <div className="sb-empty">{t("sidebar.signInHistory")}</div>}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="sb-footer">

@@ -22,13 +22,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     bodyKey: "onboarding.progressBody",
     placement: "right",
   },
-  {
-    id: "history",
-    target: "history",
-    titleKey: "onboarding.historyTitle",
-    bodyKey: "onboarding.historyBody",
-    placement: "right",
-  },
+  // The "history" step is out while History is hidden (SHOW_HISTORY in Sidebar.tsx).
   {
     id: "new-session",
     target: "new-session",
@@ -76,13 +70,7 @@ export const IEOR4709_ONBOARDING_STEPS: OnboardingStepDef[] = [
     bodyKey: "onboarding.lecturesBody",
     placement: "right",
   },
-  {
-    id: "history",
-    target: "history",
-    titleKey: "onboarding.historyTitle",
-    bodyKey: "onboarding.historyBody",
-    placement: "right",
-  },
+  // The "history" step is out while History is hidden (SHOW_HISTORY in Sidebar.tsx).
   {
     id: "new-session",
     target: "new-session",

@@ -69,6 +69,7 @@ WRITE_IN_CHAT_TOOL: Dict[str, Any] = {
     },
 }
 
+
 def pick_voice(wanted: Optional[str]) -> str:
     return wanted if wanted in VOICES else VOICE_NAME
 
@@ -88,20 +89,9 @@ class VoiceCallRequest(BaseModel):
     opening: Optional[str] = None
 
 
-def build_instructions(
-    *,
-    book_label: str,
-    section_name: Optional[str],
-    notes_text: str,
-    lesson_section: Optional[str],
-    locale: str,
-    attachment_note: Optional[str] = None,
-    opening: Optional[str] = None,
-) -> str:
-    """The tutor's standing instructions for one call."""
-    lang = LOCALE_LANG.get(locale, "English")
-    parts = [
-        f"You are a warm, patient tutor for {book_label}, sitting next to the student while they study.",
+def speaking_rules(lang: str) -> List[str]:
+    """How every live tutor talks, whatever it is teaching."""
+    return [
         "This is a live voice conversation. Speak naturally, like a teacher talking, not like a written answer:",
         "- Keep each turn short: one to three sentences, then let the student respond.",
         "- Never read out formulas in symbols or LaTeX. Say them in words, e.g. 'x bar is at least c'.",
@@ -120,6 +110,23 @@ def build_instructions(
         "student the full working is in the chat.",
         "- If you are unsure what they said, ask them to repeat.",
         f"Speak {lang} by default, but reply in whatever language the student speaks.",
+    ]
+
+
+def build_instructions(
+    *,
+    book_label: str,
+    section_name: Optional[str],
+    notes_text: str,
+    lesson_section: Optional[str],
+    locale: str,
+    attachment_note: Optional[str] = None,
+    opening: Optional[str] = None,
+) -> str:
+    """The tutor's standing instructions for one call."""
+    parts = [
+        f"You are a warm, patient tutor for {book_label}, sitting next to the student while they study.",
+        *speaking_rules(LOCALE_LANG.get(locale, "English")),
     ]
     if section_name:
         parts.append(f"\nThe student has this section open: {section_name}.")

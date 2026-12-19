@@ -9,6 +9,8 @@ export type VoiceCallApi = {
   start: (ctx: CallContext) => void;
   stop: () => void;
   toggleMute: () => void;
+  /** Stop the tutor's current sentence, not the call. */
+  interrupt: () => void;
   sendContext: (note: string) => void;
   sendToolResult: (callId: string, output: string) => void;
 };
@@ -64,6 +66,7 @@ export function useVoiceCall(
     });
   }, []);
 
+  const interrupt = useCallback(() => callRef.current?.interrupt(), []);
   const sendContext = useCallback((note: string) => callRef.current?.sendContext(note), []);
   const sendToolResult = useCallback(
     (callId: string, output: string) => callRef.current?.sendToolResult(callId, output),
@@ -73,5 +76,5 @@ export function useVoiceCall(
   useEffect(() => () => callRef.current?.stop(), []);
 
   const active = state !== "idle" && state !== "ended" && state !== "error";
-  return { state, detail, muted, active, start, stop, toggleMute, sendContext, sendToolResult };
+  return { state, detail, muted, active, start, stop, toggleMute, interrupt, sendContext, sendToolResult };
 }

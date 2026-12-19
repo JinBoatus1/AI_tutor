@@ -15,7 +15,6 @@ describe("tours per book", () => {
   it("walks the IEOR 4709 tour through Lecture 8's lesson", () => {
     expect(IEOR4709_ONBOARDING_STEPS.map((s) => s.id)).toEqual([
       "progress",
-      "history",
       "new-session",
       "lesson",
       "reading-mode",

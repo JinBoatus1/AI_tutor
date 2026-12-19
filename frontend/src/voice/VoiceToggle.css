@@ -1,0 +1,22 @@
+.voice-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 1px solid var(--teal-edge);
+  border-radius: var(--pill);
+  background: var(--sheet);
+  color: var(--teal);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.voice-toggle:hover { background: var(--teal-tint); }
+.voice-toggle svg { width: 17px; height: 17px; }
+.voice-toggle span { padding-right: 4px; }
+.voice-toggle--off { border-color: var(--rule-2); color: var(--ink-3); }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLocale } from "../i18n/LocaleContext";
 import { fetchSample, playClip } from "../voice/clip";
@@ -13,16 +13,33 @@ export default function VoicePicker() {
   const [playing, setPlaying] = useState<VoiceId | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Only the last voice clicked may play, however late its sample arrives.
+  const latest = useRef(0);
+  const stopRef = useRef<() => void>(() => {});
+  useEffect(
+    () => () => {
+      latest.current = -1;
+      stopRef.current();
+    },
+    [],
+  );
+
   const choose = async (voice: VoiceId) => {
+    const turn = ++latest.current;
+    stopRef.current();
     writeVoiceSettings({ voice });
     setFailed(false);
     setPlaying(voice);
     try {
-      await playClip(await fetchSample(voice, locale)).done;
+      const clip = await fetchSample(voice, locale);
+      if (turn !== latest.current) return;
+      const sample = playClip(clip);
+      stopRef.current = sample.stop;
+      await sample.done;
     } catch {
-      setFailed(true);
+      if (turn === latest.current) setFailed(true);
     }
-    setPlaying((now) => (now === voice ? null : now));
+    if (turn === latest.current) setPlaying(null);
   };
 
   return (

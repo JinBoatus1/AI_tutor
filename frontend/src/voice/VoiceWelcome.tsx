@@ -8,7 +8,7 @@ import { useLocale } from "../i18n/LocaleContext";
 import { readSelectedTextbookId, readTextbookOptionList, writeSelectedTextbookId } from "../learningTextbooks";
 import { fetchGreeting, playClip, type Clip } from "./clip";
 import { readLastStudied, type LastStudied } from "./lastStudied";
-import { stageBusy } from "./stage";
+import { onUserAction, stageBusy } from "./stage";
 import type { ToolCall } from "./realtimeCall";
 import { useVoiceCall } from "./useVoiceCall";
 import { VoiceCallBar } from "./VoiceCall";
@@ -76,6 +76,7 @@ export default function VoiceWelcome() {
   const [heard, setHeard] = useState("");
   /** The open welcome, for callbacks that outlive a render; null once it is closed. */
   const openRef = useRef(welcome);
+  const cardRef = useRef<HTMLElement>(null);
   const stopClipRef = useRef<() => void>(() => {});
 
   const call = useVoiceCall(
@@ -125,11 +126,10 @@ export default function VoiceWelcome() {
       stopClipRef.current = playing.stop;
       const how = await playing.done;
       if (!openRef.current) return;
-      if (how === "stopped") return close(); // the student started something else that speaks
       setPhase(how === "blocked" ? "blocked" : "asked");
       if (how === "ended" && (await micAllowed()) && openRef.current) listen();
     },
-    [close, listen],
+    [listen],
   );
 
   // Fetch the greeting at once, say it two seconds after the page is ready.
@@ -173,6 +173,14 @@ export default function VoiceWelcome() {
       document.removeEventListener("keydown", retry);
     };
   }, [phase, welcome, play, close]);
+
+  // Doing anything outside the card is an answer too: be quiet and get out of the way.
+  useEffect(() => {
+    if (!welcome || phase === "blocked") return;
+    return onUserAction((e) => {
+      if (!cardRef.current?.contains(e.target as Node)) close();
+    });
+  }, [welcome, phase, close]);
 
   // The tour, or switching voice off, ends the welcome.
   useEffect(() => {
@@ -221,7 +229,7 @@ export default function VoiceWelcome() {
 
   if (!welcome) return null;
   return (
-    <section className="voice-welcome" aria-label={t("voice.welcomeLabel")}>
+    <section ref={cardRef} className="voice-welcome" aria-label={t("voice.welcomeLabel")}>
       <button type="button" className="voice-welcome-close" onClick={close} aria-label={t("voice.welcomeClose")}>
         ×
       </button>
@@ -237,13 +245,13 @@ export default function VoiceWelcome() {
         >
           {welcome.last ? t("voice.welcomeContinue", { course: welcome.last.label }) : t("voice.welcomeStart")}
         </button>
-        {phase === "asked" && !call.active ? (
+        {phase !== "blocked" && !call.active ? (
           <button type="button" className="voice-welcome-btn" onClick={listen}>
             {t("voice.welcomeAnswer")}
           </button>
         ) : null}
         <button type="button" className="voice-welcome-off" onClick={() => writeVoiceSettings({ enabled: false })}>
-          {t("voice.welcomeOff")}
+          {t("voice.turnOff")}
         </button>
       </div>
     </section>

@@ -5,6 +5,7 @@ the student may answer does the browser open a live call, whose one job is to fi
 go; Learning Mode then starts the real tutoring call (voice_call.py) with what they asked for.
 
 POST /api/voice/greeting      {name, course, locale, voice} -> {text, audio}   (audio: base64 MP3)
+POST /api/voice/narrate       {text, voice} -> {text, audio}           (the product tour)
 GET  /api/voice/sample        ?voice=&locale=               -> {text, audio}
 POST /api/voice/welcome_call  {sdp, greeting, courses, last_course, locale, voice} -> {sdp}
 """
@@ -30,8 +31,8 @@ TTS_MODEL = os.getenv("VOICE_TTS_MODEL", "gpt-4o-mini-tts")
 MAX_NAME = 40
 MAX_COURSE = 60
 MAX_COURSES = 30
+MAX_NARRATION = 500
 
-# The server writes the sentences, so this endpoint cannot be used to read out arbitrary text.
 _GREETING = {
     "en": {
         "hello": "Hello!",
@@ -72,12 +73,12 @@ def greeting_text(name: Optional[str], course: Optional[str], locale: str) -> st
 
 @lru_cache(maxsize=256)
 def _speak(text: str, voice: str) -> str:
-    """Base64 MP3. Cached: the same student hears the same greeting every visit."""
+    """Base64 MP3. Cached: greetings, samples and the tour are the same sentences again and again."""
     clip = require_openai_client().audio.speech.create(
         model=TTS_MODEL,
         voice=voice,
         input=text,
-        instructions="A warm, friendly tutor greeting a student. Natural and unhurried.",
+        instructions="A warm, friendly tutor talking to a student. Natural and unhurried.",
         response_format="mp3",
         timeout=20.0,
     )
@@ -102,6 +103,19 @@ class GreetingRequest(BaseModel):
 @router.post("/api/voice/greeting")
 def voice_greeting(req: GreetingRequest) -> Dict[str, str]:
     return _clip(greeting_text(req.name, req.course, req.locale), req.voice)
+
+
+class NarrateRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=MAX_NARRATION)
+    voice: Optional[str] = None
+
+
+@router.post("/api/voice/narrate")
+def voice_narrate(req: NarrateRequest) -> Dict[str, str]:
+    text = _clean(req.text, MAX_NARRATION)
+    if not text:
+        raise HTTPException(status_code=400, detail="Nothing to say.")
+    return _clip(text, req.voice)
 
 
 @router.get("/api/voice/sample")

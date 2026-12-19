@@ -93,3 +93,5 @@
   background: var(--teal-press);
   border-color: var(--teal-press);
 }
+
+.onboarding-tooltip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

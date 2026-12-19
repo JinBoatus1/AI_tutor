@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import MarkdownMessage from "../MarkdownMessage";
+import { VoiceCallBar, VoiceCallButton } from "../voice/VoiceCall";
 import type { Thread } from "./api";
 import type { HomeworkStrings } from "./strings";
+import type { ProblemVoice } from "./useProblemVoice";
 
 type Props = {
   s: HomeworkStrings;
@@ -17,10 +19,12 @@ type Props = {
   onPin: (text: string) => void;
   /** Open a side question about a whole reply. */
   onAskAbout?: (text: string) => void;
+  /** Talking about the problem; the main conversation only. */
+  voice?: ProblemVoice;
 };
 
 export default function ThreadPane({
-  s, thread, side, header, pending, error, draft, onDraft, onSend, onPin, onAskAbout,
+  s, thread, side, header, pending, error, draft, onDraft, onSend, onPin, onAskAbout, voice,
 }: Props) {
   const logRef = useRef<HTMLDivElement>(null);
   const lastQuestionRef = useRef<HTMLDivElement>(null);
@@ -34,7 +38,14 @@ export default function ThreadPane({
     if (log && question) log.scrollTop = question.offsetTop - log.offsetTop - 8;
   }, [thread.id, count, pending]);
 
-  const rows = pending === undefined ? thread.messages : [...thread.messages, { role: "student" as const, text: pending }];
+  // Follow the words of a call as they are spoken.
+  const live = voice?.live ?? [];
+  const spoken = live.at(-1)?.text;
+  useLayoutEffect(() => {
+    if (spoken && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [spoken]);
+
+  const rows = [...thread.messages, ...live, ...(pending === undefined ? [] : [{ role: "student" as const, text: pending }])];
   const lastQuestion = rows.map((m) => m.role).lastIndexOf("student");
 
   const send = (text: string) => {
@@ -79,7 +90,7 @@ export default function ThreadPane({
             <div data-quotable>
               <MarkdownMessage>{m.text}</MarkdownMessage>
             </div>
-            {m.role === "tutor" ? (
+            {m.role === "tutor" && i < count ? (
               <div className="hw-msg-actions">
                 {onAskAbout ? (
                   <button type="button" className="hw-link" onClick={() => onAskAbout(m.text)}>{s.askAbout}</button>
@@ -101,7 +112,9 @@ export default function ThreadPane({
         {pending !== undefined ? <p className="hw-thinking" role="status">{s.thinking}</p> : null}
       </div>
       {error ? <p className="hw-error" role="alert">{error}</p> : null}
+      {voice ? <div className="hw-voice"><VoiceCallBar call={voice.call} /></div> : null}
       <div className="hw-composer">
+        {voice?.shown ? <VoiceCallButton call={voice.call} onStart={voice.start} /> : null}
         <textarea
           rows={2}
           value={draft}

@@ -144,7 +144,17 @@ describe("VoiceWelcome", () => {
     sessionStorage.clear();
     show();
     await wait(2100);
-    fireEvent.click(screen.getByText("voice.welcomeOff"));
+    fireEvent.click(screen.getByText("voice.turnOff"));
     expect(screen.queryByText("Hello, Ada!")).toBeNull();
+  });
+
+  it("goes quiet and away when the student does something else", async () => {
+    show();
+    await wait(2100);
+    fireEvent.pointerDown(screen.getByText("Hello, Ada!"));
+    expect(screen.getByText("Hello, Ada!")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText("Hello, Ada!")).toBeNull();
+    expect(h.stop).toHaveBeenCalled();
   });
 });
