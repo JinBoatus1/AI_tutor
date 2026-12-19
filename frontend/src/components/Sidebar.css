@@ -261,8 +261,9 @@
 .sb-hw-item { padding: 0 6px 0 0; }
 .sb-hw-open {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 4px 7px 11px;
-  border: 0; border-radius: 8px; background: transparent; color: inherit; font-family: var(--sans); text-align: left; cursor: pointer;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; font-family: var(--sans); text-align: left; cursor: pointer; text-decoration: none;
 }
+.sb-hw-item[data-dragging] { opacity: 0.45; }
 .sb-hw-item .sb-hist-del:focus-visible { opacity: 1; }
 
 /* footer */

@@ -92,6 +92,10 @@ class HomeworkPatch(BaseModel):
     active_problem: Optional[str] = Field(None, max_length=64)
 
 
+class HomeworkOrder(BaseModel):
+    ids: List[str] = Field(max_length=1000)
+
+
 class ProblemCreate(BaseModel):
     statement: str = Field(max_length=20000)
     label: str = Field("", max_length=40)
@@ -339,6 +343,12 @@ def build_tutor_messages(
 @router.get("")
 def list_homework(owners: List[str] = Owners):
     return [_summary(d) for d in store.list_for(owners)]
+
+
+@router.put("/order")
+def order_homework(body: HomeworkOrder, owners: List[str] = Owners):
+    store.reorder(body.ids, owners)
+    return {"ok": True}
 
 
 @router.post("")
