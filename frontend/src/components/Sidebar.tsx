@@ -84,7 +84,8 @@ const TABS: Tab[] = [
   { key: "/learning", labelKey: "sidebar.learningMode", icon: I.learning, path: "/learning" },
   { key: "/homework", labelKey: "sidebar.homework", icon: I.homework, path: "/homework" },
   { key: "/grades", labelKey: "sidebar.grades", icon: I.course, path: "/grades" },
-  { key: "/autograder", labelKey: "sidebar.autoGrader", icon: I.grader, path: "/autograder" },
+  // Auto Grader is hidden for now: restore this line and its card in Home.tsx. The /autograder route still works.
+  // { key: "/autograder", labelKey: "sidebar.autoGrader", icon: I.grader, path: "/autograder" },
 ];
 
 const SIDEBAR_PROGRESS_OPEN_KEY = "sidebar-open-progress";

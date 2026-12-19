@@ -1037,8 +1037,7 @@ def _ocr_looks_like_textbook(ocr_text: str) -> bool:
 
 NOT_TEXTBOOK_UPLOAD_DETAIL = (
     "This PDF does not look like a textbook or standard course book. "
-    "My Profile only accepts textbook-style PDFs for Learning Mode. "
-    "Use Auto Grader for other document types."
+    "My Profile only accepts textbook-style PDFs for Learning Mode."
 )
 
 
