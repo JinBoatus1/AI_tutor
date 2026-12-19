@@ -119,6 +119,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-inline: clamp(16px, 3vw, 64px);
   font-family: var(--sans);
   color: var(--ink);
 }
@@ -355,6 +356,7 @@
 
 /* Narrow: the pinned panes stack and scroll together; an open side question covers the main one. */
 @media (max-width: 900px) {
+  .hw-ws { padding-inline: 0; }
   .hw-top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: minmax(min-content, max-content); overflow-y: auto; }
   .hw-approach-input { min-height: 110px; }
   .hw-threads.has-side { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,30 @@
+.voice-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.voice-switch input { width: 18px; height: 18px; accent-color: var(--teal-fill); cursor: pointer; }
+.voice-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.voice-name input {
+  flex: 1 1 180px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule-input);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+}

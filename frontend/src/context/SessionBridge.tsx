@@ -9,15 +9,24 @@ import { sameSection, type CurrentSection } from "../utils/currentSection";
  * requests select/new. When Learning Mode isn't mounted, requests are stashed as
  * "pending" and applied once it mounts (the sidebar navigates there).
  */
+/** Pick a course up again: its last section, and the voice call when the student asked for it aloud. */
+export type ResumeRequest = {
+  bookId: string;
+  section: CurrentSection | null;
+  /** What they said they want ("" = just continue); null when they clicked instead of talking. */
+  request: string | null;
+};
 type Handlers = {
   select: (sid: string) => void;
   newChat: () => void;
   previewSection: (d: OutlineSectionPreviewDetail) => void;
+  resume: (r: ResumeRequest) => void;
 };
 type Pending =
   | { kind: "select"; sid: string }
   | { kind: "new" }
   | { kind: "preview"; detail: OutlineSectionPreviewDetail }
+  | { kind: "resume"; resume: ResumeRequest }
   | null;
 
 interface Bridge {
@@ -29,6 +38,7 @@ interface Bridge {
   select: (sid: string) => void;
   newChat: () => void;
   previewSection: (d: OutlineSectionPreviewDetail) => void;
+  resume: (r: ResumeRequest) => void;
   takePending: () => Pending;
   /** The section the textbook panel shows, for the sidebar's ribbon (spec D10). */
   currentSection: CurrentSection | null;
@@ -73,6 +83,11 @@ export function SessionBridgeProvider({ children }: { children: ReactNode }) {
     else pendingRef.current = { kind: "preview", detail: d };
   }, []);
 
+  const resume = useCallback((r: ResumeRequest) => {
+    if (handlersRef.current) handlersRef.current.resume(r);
+    else pendingRef.current = { kind: "resume", resume: r };
+  }, []);
+
   const takePending = useCallback(() => {
     const p = pendingRef.current;
     pendingRef.current = null;
@@ -81,7 +96,7 @@ export function SessionBridgeProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ activeSessionId, refreshTrigger, publishActive, publishRefresh, attach, select, newChat, previewSection, takePending, currentSection, publishSection }}
+      value={{ activeSessionId, refreshTrigger, publishActive, publishRefresh, attach, select, newChat, previewSection, resume, takePending, currentSection, publishSection }}
     >
       {children}
     </Ctx.Provider>

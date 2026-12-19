@@ -21,6 +21,7 @@ import { ONBOARDING_STEPS, type OnboardingStepDef } from "../onboarding/onboardi
 import { onboardingStepsFor, tryGetBook } from "../books/registry";
 import { readSelectedTextbookId } from "../learningTextbooks";
 import { getOrCreateStudentId } from "../utils/studentId";
+import { stageBusy } from "../voice/stage";
 
 type OnboardingContextValue = {
   active: boolean;
@@ -90,6 +91,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     if (readOnboardingDone(storageKey)) return;
     if (location.pathname !== "/learning") return;
     if (autoStartedRef.current) return;
+    if (stageBusy()) return; // talking with the tutor: the tour waits for the next visit
     autoStartedRef.current = true;
     startOnboarding();
   }, [active, forceRun, loading, location.pathname, startOnboarding, storageKey]);

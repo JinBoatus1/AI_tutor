@@ -6,7 +6,8 @@ forward the offer to OpenAI's Realtime API with our key, so neither the key nor 
 pass through the browser. The SDP answer goes back to the browser, which then talks to
 OpenAI directly (audio, plus an "oai-events" data channel for transcripts).
 
-POST /api/voice/call  {sdp, textbook_id, section_hint, lesson_section, attachment_note, locale} -> {sdp}
+POST /api/voice/call  {sdp, textbook_id, section_hint, lesson_section, attachment_note, locale, voice,
+                       opening} -> {sdp}
 
 Spoken answers suit short exchanges. When the student wants a full solution, a derivation, or help
 with a file they attached (the voice model cannot see attachments), the tutor calls the
@@ -18,7 +19,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException
@@ -34,6 +35,9 @@ router = APIRouter()
 REALTIME_CALLS_URL = "https://api.openai.com/v1/realtime/calls"
 VOICE_MODEL = os.getenv("VOICE_MODEL", "gpt-realtime-mini")
 VOICE_NAME = os.getenv("VOICE_NAME", "marin")
+# Voices that both the live model and text-to-speech have, so the greeting and the tutor sound alike.
+# Keep in sync with VOICES in frontend/src/voice/voiceSettings.ts.
+VOICES = ("marin", "cedar", "coral", "sage", "ash", "verse")
 VOICE_TRANSCRIBE_MODEL = os.getenv("VOICE_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe")
 
 MAX_SDP_CHARS = 200_000
@@ -65,6 +69,10 @@ WRITE_IN_CHAT_TOOL: Dict[str, Any] = {
     },
 }
 
+def pick_voice(wanted: Optional[str]) -> str:
+    return wanted if wanted in VOICES else VOICE_NAME
+
+
 LOCALE_LANG = {"en": "English", "zh": "Simplified Chinese (Mandarin)", "es": "Spanish"}
 
 
@@ -75,6 +83,9 @@ class VoiceCallRequest(BaseModel):
     lesson_section: Optional[str] = None
     attachment_note: Optional[str] = None
     locale: str = "en"
+    voice: Optional[str] = None
+    # Set when the spoken welcome brought the student here: what they asked for, "" if just to continue.
+    opening: Optional[str] = None
 
 
 def build_instructions(
@@ -85,6 +96,7 @@ def build_instructions(
     lesson_section: Optional[str],
     locale: str,
     attachment_note: Optional[str] = None,
+    opening: Optional[str] = None,
 ) -> str:
     """The tutor's standing instructions for one call."""
     lang = LOCALE_LANG.get(locale, "English")
@@ -123,6 +135,18 @@ def build_instructions(
             "from (for example 'the example after Lemma 4.1'), so the student can find it.\n"
             f"--- Course material ({section_name or 'open section'}) ---\n{notes_text}\n--- End ---"
         )
+    if opening is not None:
+        parts.append(
+            "\nThe student was greeted a moment ago and chose to come here, so do not greet them again. "
+            + (
+                f'They said they want this: "{opening}". Start helping with it right away.'
+                if opening
+                else "They want to carry on with the course. In one or two short sentences, name the section "
+                "they have open and offer a first step. If no section is open, do not guess what they did last "
+                "time: ask which topic to pick up."
+            )
+        )
+        return "\n".join(parts)
     parts.append(
         "\nStart the call with a short, friendly greeting (one sentence) and ask what they would like to work on"
         + (" in this section." if section_name else ".")
@@ -130,19 +154,25 @@ def build_instructions(
     return "\n".join(parts)
 
 
-def session_config(instructions: str) -> Dict[str, Any]:
+def session_config(
+    instructions: str,
+    *,
+    voice: Optional[str] = None,
+    tools: Optional[List[Dict[str, Any]]] = None,
+    eagerness: str = "medium",
+) -> Dict[str, Any]:
     return {
         "type": "realtime",
         "model": VOICE_MODEL,
         "instructions": instructions,
-        "tools": [WRITE_IN_CHAT_TOOL],
+        "tools": [WRITE_IN_CHAT_TOOL] if tools is None else tools,
         "tool_choice": "auto",
         "audio": {
             "input": {
                 "transcription": {"model": VOICE_TRANSCRIBE_MODEL},
-                "turn_detection": {"type": "semantic_vad", "eagerness": "medium"},
+                "turn_detection": {"type": "semantic_vad", "eagerness": eagerness},
             },
-            "output": {"voice": VOICE_NAME},
+            "output": {"voice": pick_voice(voice)},
         },
     }
 
@@ -168,14 +198,38 @@ def _section_context(section_hint: Optional[str]) -> tuple[Optional[str], str]:
     return name, text or ""
 
 
-@router.post("/api/voice/call")
-def voice_call(req: VoiceCallRequest, authorization: Optional[str] = Header(None)) -> Dict[str, str]:
+def check_offer(sdp: str) -> None:
     if not API_KEY:
         raise HTTPException(status_code=503, detail="Voice is not configured on this server (no OpenAI key).")
-    sdp = req.sdp or ""  # sent as is: SDP lines end in CRLF, including the last one
-    if not sdp.lstrip().startswith("v=") or len(sdp) > MAX_SDP_CHARS:
+    if not (sdp or "").lstrip().startswith("v=") or len(sdp) > MAX_SDP_CHARS:
         raise HTTPException(status_code=400, detail="Invalid SDP offer.")
 
+
+def relay_offer(sdp: str, config: Dict[str, Any]) -> str:
+    """Set the call up with our key and return OpenAI's SDP answer."""
+    check_offer(sdp)
+    try:
+        resp = httpx.post(
+            REALTIME_CALLS_URL,
+            headers={"Authorization": f"Bearer {API_KEY}"},
+            files={
+                "sdp": (None, sdp, "application/sdp"),  # as is: SDP lines end in CRLF, the last one too
+                "session": (None, json.dumps(config), "application/json"),
+            },
+            timeout=20.0,
+        )
+    except httpx.HTTPError as e:
+        print(f"[Voice] call setup failed: {e}", flush=True)
+        raise HTTPException(status_code=502, detail="Could not reach the voice service.")
+    if resp.status_code >= 300:
+        print(f"[Voice] OpenAI refused the call: {resp.status_code} {resp.text[:500]}", flush=True)
+        raise HTTPException(status_code=502, detail=f"The voice service refused the call ({resp.status_code}).")
+    return resp.text
+
+
+@router.post("/api/voice/call")
+def voice_call(req: VoiceCallRequest, authorization: Optional[str] = Header(None)) -> Dict[str, str]:
+    check_offer(req.sdp)
     user_email = verify_token(authorization)
     tid = (req.textbook_id or bb.DEFAULT_BOOK_ID).strip() or bb.DEFAULT_BOOK_ID
     if not user_email and tid.startswith("user_"):
@@ -189,23 +243,9 @@ def voice_call(req: VoiceCallRequest, authorization: Optional[str] = Header(None
             lesson_section=(req.lesson_section or "").strip()[:200] or None,
             locale=req.locale,
             attachment_note=(req.attachment_note or "").strip()[:300] or None,
+            opening=None if req.opening is None else " ".join(req.opening.split())[:300],
         )
 
-    try:
-        resp = httpx.post(
-            REALTIME_CALLS_URL,
-            headers={"Authorization": f"Bearer {API_KEY}"},
-            files={
-                "sdp": (None, sdp, "application/sdp"),
-                "session": (None, json.dumps(session_config(instructions)), "application/json"),
-            },
-            timeout=20.0,
-        )
-    except httpx.HTTPError as e:
-        print(f"[Voice] call setup failed: {e}", flush=True)
-        raise HTTPException(status_code=502, detail="Could not reach the voice service.")
-    if resp.status_code >= 300:
-        print(f"[Voice] OpenAI refused the call: {resp.status_code} {resp.text[:500]}", flush=True)
-        raise HTTPException(status_code=502, detail=f"The voice service refused the call ({resp.status_code}).")
+    answer = relay_offer(req.sdp, session_config(instructions, voice=req.voice))
     print(f"[Voice] call started (model={VOICE_MODEL}, section={section_name!r})", flush=True)
-    return {"sdp": resp.text}
+    return {"sdp": answer}
