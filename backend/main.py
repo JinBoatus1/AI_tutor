@@ -12,6 +12,7 @@ from voice_welcome import router as voice_welcome_router
 from homework_voice import router as homework_voice_router
 from eval_routes import router as eval_router
 from homework import router as homework_router
+from live_tutor import router as live_tutor_router
 import database
 import feedback
 
@@ -46,6 +47,7 @@ app.include_router(voice_router)
 app.include_router(voice_welcome_router)
 app.include_router(homework_voice_router)
 app.include_router(homework_router)
+app.include_router(live_tutor_router)
 
 _BACKEND_DIR = Path(__file__).resolve().parent
 _default_dist = _BACKEND_DIR.parent / "frontend" / "dist"

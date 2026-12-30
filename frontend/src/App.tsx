@@ -5,6 +5,7 @@ import AutoGrader from "./AutoGrader";
 import LearningModel from "./LearningModel";
 import VoiceWelcome from "./voice/VoiceWelcome";
 import HomeworkPage from "./homework/HomeworkPage";
+import LiveTutor from "./liveTutor/LiveTutor";
 import MyLearningBar from "./MyLearningBar";
 import UserProfile from "./UserProfile";
 import Grades from "./Grades";
@@ -42,6 +43,7 @@ function AppShell() {
             <Route path="/learning" element={<LearningModel />} />
             <Route path="/homework" element={<HomeworkPage />} />
             <Route path="/homework/:homeworkId" element={<HomeworkPage />} />
+            <Route path="/live-tutor" element={<LiveTutor />} />
             <Route path="/learning-bar" element={<MyLearningBar />} />
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/grades" element={<Grades />} />
