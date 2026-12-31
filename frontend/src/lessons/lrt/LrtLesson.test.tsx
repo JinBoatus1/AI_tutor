@@ -10,28 +10,56 @@ afterEach(() => {
   localStorage.clear();
 });
 
+const RIGHT_FIRST = /^Because x̄ itself is random/;
+const sectionCount = (c: HTMLElement) => c.querySelectorAll(".ls-section").length;
+const tocItem = (name: RegExp) => screen.getByRole("button", { name }) as HTMLButtonElement;
+
 describe("LrtLesson", () => {
-  it("renders eleven sections with nine quick checks and two practice problems", () => {
-    const { container } = render(<LrtLesson />);
-    expect(container.querySelectorAll(".ls-section")).toHaveLength(11);
+  it("has eleven sections with eight quick checks and two practice problems", () => {
+    const { container } = render(<LrtLesson unlockAll />);
+    expect(sectionCount(container)).toBe(11);
     expect(container.querySelectorAll(".ls-check")).toHaveLength(11);
     expect(container.querySelectorAll(".ls-practice")).toHaveLength(2);
     expect(screen.getByText("0/11 checks passed")).toBeTruthy();
+    expect(container.querySelector(".ls-locked")).toBeNull();
   });
 
-  it("counts a correct answer, remembers it, and ignores a wrong one", () => {
-    const first = render(<LrtLesson />);
-    fireEvent.click(screen.getByRole("button", { name: /^Because 0\.21% is too small/ }));
+  it("opens the next section only once the quick check is passed, after any number of tries", () => {
+    const { container } = render(<LrtLesson />);
+    expect(sectionCount(container)).toBe(1);
     expect(screen.getByText("0/11 checks passed")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /^Because x̄ itself is random/ }));
-    expect(screen.getByText("1/11 checks passed")).toBeTruthy();
+    expect(tocItem(/^2/).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Next section" }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Because 0\.21% is too small/ }));
+    expect(screen.getByText(/try again/)).toBeTruthy();
+    expect(sectionCount(container)).toBe(1);
+
+    fireEvent.click(screen.getByRole("button", { name: RIGHT_FIRST }));
+    expect(sectionCount(container)).toBe(2);
+    expect(tocItem(/^2/).disabled).toBe(false);
+    expect(tocItem(/^3/).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /^Next: / })).toBeTruthy();
+  });
+
+  it("remembers how far the student got", () => {
+    const first = render(<LrtLesson />);
+    fireEvent.click(screen.getByRole("button", { name: RIGHT_FIRST }));
     first.unmount();
-    render(<LrtLesson />);
+    const { container } = render(<LrtLesson />);
     expect(screen.getByText("1/11 checks passed")).toBeTruthy();
+    expect(sectionCount(container)).toBe(2);
+  });
+
+  it("names a real quick check for every gate, so no section can be locked for good", () => {
+    localStorage.setItem("lesson.v1.ieor4709.8", JSON.stringify(Array.from({ length: 8 }, (_, i) => `lrt-${i + 1}`)));
+    const { container } = render(<LrtLesson />);
+    expect(sectionCount(container)).toBe(11);
+    expect(screen.getByText("8/11 checks passed")).toBeTruthy();
   });
 
   it("explains a recognised mistake in a practice problem, then accepts the right answer", () => {
-    render(<LrtLesson />);
+    render(<LrtLesson unlockAll />);
     const input = screen.getByRole("textbox", { name: "Answer to Practice 1 · The threshold" });
     fireEvent.change(input, { target: { value: "0.1176" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0]);
@@ -49,20 +77,20 @@ describe("LrtLesson", () => {
 
   it("sends the example question to the tutor", () => {
     const onAskTutor = vi.fn();
-    render(<LrtLesson onAskTutor={onAskTutor} />);
+    render(<LrtLesson unlockAll onAskTutor={onAskTutor} />);
     fireEvent.click(screen.getByRole("button", { name: "Ask the tutor" }));
     expect(onAskTutor).toHaveBeenCalledWith(TUTOR_QUESTION);
     expect(screen.getByText(/appears in the chat panel/)).toBeTruthy();
   });
 
   it("hides the ask button when there is no tutor to ask", () => {
-    render(<LrtLesson />);
+    render(<LrtLesson unlockAll />);
     expect(screen.queryByRole("button", { name: "Ask the tutor" })).toBeNull();
   });
 
   it("opens the lecture notes at the page a link names", () => {
     const onOpenNotes = vi.fn();
-    render(<LrtLesson onOpenNotes={onOpenNotes} />);
+    render(<LrtLesson unlockAll onOpenNotes={onOpenNotes} />);
     fireEvent.click(screen.getByRole("button", { name: "the notes, page 4" }));
     expect(onOpenNotes).toHaveBeenCalledWith(4);
   });

@@ -69,7 +69,8 @@ export function Figure({ title, caption, children }: { title: string; caption?: 
 interface LessonCtx {
   passed: Set<string>;
   pass: (id: string) => void;
-  register: (id: string) => void;
+  /** Where a passed check leads: the next section, or null if the check opens nothing. */
+  nextAfter: (id: string) => { title: string; go: () => void } | null;
   openNotes?: (lecturePage: number) => void;
   askTutor?: (question: string) => void;
 }
@@ -88,13 +89,13 @@ export interface CheckChoice {
   feedback: ReactNode;
 }
 
-/** A quick check at the end of a section: pick an answer, get feedback, retry until right. */
+/** A quick check at the end of a section: pick an answer, get feedback, retry until right. Passing opens the next section. */
 export function Checkpoint({ id, prompt, choices }: { id: string; prompt: ReactNode; choices: CheckChoice[] }) {
-  const { passed, pass, register } = useLesson();
+  const { passed, pass, nextAfter } = useLesson();
   const [picked, setPicked] = useState<number | null>(null);
-  useEffect(() => register(id), [id, register]);
   const done = passed.has(id);
   const choice = picked === null ? null : choices[picked];
+  const next = done ? nextAfter(id) : null;
 
   return (
     <fieldset className={"ls-check" + (done ? " ls-check--passed" : "")}>
@@ -124,13 +125,19 @@ export function Checkpoint({ id, prompt, choices }: { id: string; prompt: ReactN
           <>
             <strong>{choice.correct ? "Correct. " : "Not quite. "}</strong>
             {choice.feedback}
+            {choice.correct || done ? null : " Pick another answer to try again."}
           </>
         ) : done ? (
           <span>Passed earlier. Try the others if you like.</span>
         ) : (
-          <span>Choose an answer to check this section.</span>
+          <span>{nextAfter(id) ? "Answer correctly to open the next section." : "Choose an answer to check this section."}</span>
         )}
       </div>
+      {next ? (
+        <button type="button" className="ls-practice-btn ls-check-next" onClick={next.go}>
+          Next: {next.title}
+        </button>
+      ) : null}
     </fieldset>
   );
 }
@@ -184,12 +191,11 @@ export function PracticeProblem({
   solution: ReactNode;
   rightFeedback: ReactNode;
 }) {
-  const { passed, pass, register } = useLesson();
+  const { passed, pass } = useLesson();
   const [value, setValue] = useState("");
   const [state, setState] = useState<PracticeState>({ kind: "idle" });
   const [tries, setTries] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
-  useEffect(() => register(id), [id, register]);
   const done = passed.has(id);
 
   const check = () => {
@@ -324,6 +330,10 @@ export interface LessonSectionDef {
   id: string;
   title: string;
   body: ReactNode;
+  /** The quick check that must be passed before the next section opens. */
+  gate?: string;
+  /** Other checks in this section. They count as progress but hold nothing back. */
+  practice?: string[];
 }
 
 function loadPassed(key: string): Set<string> {
@@ -338,7 +348,8 @@ function loadPassed(key: string): Set<string> {
 
 /**
  * A full-page lesson: sticky progress header, numbered sections, quick checks,
- * and a floating pager. Progress (passed checks) is kept per browser.
+ * and a floating pager. Sections open one at a time, as their quick checks are passed
+ * (`unlockAll` opens them all: for instructors and the guided tour). Progress is kept per browser.
  */
 export function LessonShell({
   storageKey,
@@ -349,6 +360,7 @@ export function LessonShell({
   onOpenNotes,
   onAskTutor,
   onSectionChange,
+  unlockAll = false,
 }: {
   storageKey: string;
   kicker: string;
@@ -358,12 +370,12 @@ export function LessonShell({
   onOpenNotes?: (lecturePage: number) => void;
   onAskTutor?: (question: string) => void;
   onSectionChange?: (title: string) => void;
+  unlockAll?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const [current, setCurrent] = useState(0);
   const [passed, setPassed] = useState(() => loadPassed(storageKey));
-  const [checkIds, setCheckIds] = useState<string[]>([]);
 
   const pass = useCallback(
     (id: string) =>
@@ -379,14 +391,8 @@ export function LessonShell({
       }),
     [storageKey],
   );
-  const register = useCallback(
-    (id: string) => setCheckIds((ids) => (ids.includes(id) ? ids : [...ids, id])),
-    [],
-  );
-  const ctx = useMemo(
-    () => ({ passed, pass, register, openNotes: onOpenNotes, askTutor: onAskTutor }),
-    [passed, pass, register, onOpenNotes, onAskTutor],
-  );
+  const firstGate = sections.findIndex((s) => s.gate && !passed.has(s.gate));
+  const openCount = unlockAll || firstGate < 0 ? sections.length : firstGate + 1;
 
   useEffect(() => {
     const root = scrollRef.current;
@@ -398,27 +404,42 @@ export function LessonShell({
       sectionRefs.current.forEach((el, i) => {
         if (el && el.getBoundingClientRect().top <= line) idx = i;
       });
-      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) idx = sections.length - 1;
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) idx = openCount - 1;
       setCurrent(idx);
     };
     onScroll();
     root.addEventListener("scroll", onScroll, { passive: true });
     return () => root.removeEventListener("scroll", onScroll);
-  }, [sections.length]);
+  }, [openCount]);
 
-  const goTo = (i: number) => {
+  const goTo = useCallback((i: number) => {
     const root = scrollRef.current;
     const el = sectionRefs.current[i];
     if (!root || !el) return;
     const offset = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 96;
     root.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
-  };
+  }, []);
+
+  const ctx = useMemo<LessonCtx>(
+    () => ({
+      passed,
+      pass,
+      nextAfter: (id) => {
+        const i = sections.findIndex((s) => s.gate === id);
+        return i >= 0 && i + 1 < sections.length ? { title: sections[i + 1].title, go: () => goTo(i + 1) } : null;
+      },
+      openNotes: onOpenNotes,
+      askTutor: onAskTutor,
+    }),
+    [passed, pass, sections, goTo, onOpenNotes, onAskTutor],
+  );
 
   const currentTitle = sections[current]?.title;
   useEffect(() => {
     if (currentTitle) onSectionChange?.(currentTitle);
   }, [currentTitle, onSectionChange]);
 
+  const checkIds = sections.flatMap((s) => [...(s.gate ? [s.gate] : []), ...(s.practice ?? [])]);
   const passedCount = checkIds.filter((id) => passed.has(id)).length;
   const pct = Math.round(((current + 1) / sections.length) * 100);
 
@@ -452,6 +473,8 @@ export function LessonShell({
                 key={s.id}
                 type="button"
                 className={"ls-toc-item" + (i === current ? " ls-toc-item--active" : "")}
+                disabled={i >= openCount}
+                title={i >= openCount ? "Pass the quick checks before this section to open it" : undefined}
                 onClick={() => goTo(i)}
               >
                 <span className="ls-toc-num">{i + 1}</span>
@@ -460,7 +483,7 @@ export function LessonShell({
             ))}
           </nav>
 
-          {sections.map((s, i) => (
+          {sections.slice(0, openCount).map((s, i) => (
             <section
               key={s.id}
               id={`ls-${s.id}`}
@@ -475,6 +498,11 @@ export function LessonShell({
               {s.body}
             </section>
           ))}
+          {openCount < sections.length ? (
+            <p className="ls-locked">
+              Next is section {openCount + 1}, <strong>{sections[openCount].title}</strong>. Pass the quick check above to open it.
+            </p>
+          ) : null}
         </article>
 
         <div className="ls-pager" role="group" aria-label="Section pager">
@@ -487,7 +515,7 @@ export function LessonShell({
           <button
             type="button"
             aria-label="Next section"
-            disabled={current >= sections.length - 1}
+            disabled={current >= openCount - 1}
             onClick={() => goTo(current + 1)}
           >
             ›

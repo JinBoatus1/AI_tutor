@@ -26,6 +26,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
 import builtin_books as bb
+import course_release as cr
 import learning_resources as lr
 from auth import verify_token
 from deps import API_KEY
@@ -241,7 +242,9 @@ def voice_call(req: VoiceCallRequest, authorization: Optional[str] = Header(None
     tid = (req.textbook_id or bb.DEFAULT_BOOK_ID).strip() or bb.DEFAULT_BOOK_ID
     if not user_email and tid.startswith("user_"):
         tid = bb.DEFAULT_BOOK_ID
-    with lr.request_book(tid, user_email):
+    hidden = cr.hidden_lectures(tid, authorization)
+    cr.check_section_open(req.section_hint, hidden)
+    with lr.request_book(tid, user_email, hidden):
         section_name, notes = _section_context((req.section_hint or "").strip() or None)
         instructions = build_instructions(
             book_label=lr.active_display_name(),

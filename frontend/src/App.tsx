@@ -6,6 +6,7 @@ import LearningModel from "./LearningModel";
 import VoiceWelcome from "./voice/VoiceWelcome";
 import HomeworkPage from "./homework/HomeworkPage";
 import LiveTutor from "./liveTutor/LiveTutor";
+import LectureReleasePage from "./release/LectureReleasePage";
 import MyLearningBar from "./MyLearningBar";
 import UserProfile from "./UserProfile";
 import Grades from "./Grades";
@@ -44,6 +45,7 @@ function AppShell() {
             <Route path="/homework" element={<HomeworkPage />} />
             <Route path="/homework/:homeworkId" element={<HomeworkPage />} />
             <Route path="/live-tutor" element={<LiveTutor />} />
+            <Route path="/course-release" element={<LectureReleasePage />} />
             <Route path="/learning-bar" element={<MyLearningBar />} />
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/grades" element={<Grades />} />

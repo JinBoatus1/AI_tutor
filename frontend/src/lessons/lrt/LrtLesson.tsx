@@ -31,10 +31,11 @@ export const TUTOR_QUESTION =
   "In the example after Lemma 4.1, the notes write c = k′/(μ₁ − μ₀), which seems to depend on μ₁. " +
   "Why does the final rule, reject when x̄ ≥ μ₀ + σ·z₁₋α/√n, not depend on μ₁?";
 
-export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: LessonProps) {
+export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange, unlockAll }: LessonProps) {
   const sections: LessonSectionDef[] = [
     {
       id: "question",
+      gate: "lrt-1",
       title: "A 0.21% edge: real, or luck?",
       body: (
         <>
@@ -100,6 +101,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "errors",
+      gate: "lrt-2",
       title: "A test is a rule, and it can be wrong two ways",
       body: (
         <>
@@ -148,6 +150,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "picture",
+      gate: "lrt-3",
       title: "Picture the rule: two curves and one line",
       body: (
         <>
@@ -190,6 +193,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "np",
+      gate: "lrt-4",
       title: "Which rule is best? Spend α where it buys the most",
       body: (
         <>
@@ -245,6 +249,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "derive",
+      gate: "lrt-5",
       title: "From Λ > k to x̄ ≥ c",
       body: (
         <>
@@ -306,6 +311,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "example",
+      gate: "lrt-6",
       title: "The worked example, end to end",
       body: (
         <>
@@ -348,6 +354,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "power",
+      gate: "lrt-7",
       title: "Power: what the test can actually see",
       body: (
         <>
@@ -391,6 +398,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "traps",
+      gate: "lrt-8",
       title: "Three traps to avoid",
       body: (
         <>
@@ -433,6 +441,7 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
     },
     {
       id: "practice",
+      practice: ["lrt-p1", "lrt-p1-decision", "lrt-p2"],
       title: "Practice: a second strategy",
       body: (
         <>
@@ -667,13 +676,14 @@ export default function LrtLesson({ onOpenNotes, onAskTutor, onSectionChange }: 
       intro={
         <p>
           How do you decide whether a trading edge is real? This lesson builds the best possible test for that question from
-          scratch, with one worked example, interactive figures, a quick check at the end of each section, two practice problems and an example question for the tutor.
+          scratch, with one worked example, interactive figures, two practice problems and an example question for the tutor. Each section ends with a quick check: answer it correctly to open the next one. You can try as often as you need.
         </p>
       }
       sections={sections}
       onOpenNotes={onOpenNotes}
       onAskTutor={onAskTutor}
       onSectionChange={onSectionChange}
+      unlockAll={unlockAll}
     />
   );
 }

@@ -18,6 +18,7 @@ from deps import clamp_int_0_100, create_chat_completion
 import deps
 import conversation_memory as cm
 import builtin_books as bb
+import course_release as cr
 import learning_resources as lr
 import student_bar_store as sbs
 import user_textbook_store as uts
@@ -629,7 +630,9 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
         tid = (chat_message.textbook_id or bb.DEFAULT_BOOK_ID).strip() or bb.DEFAULT_BOOK_ID
         if not user_email and tid.startswith("user_"):
             tid = bb.DEFAULT_BOOK_ID
-        with lr.request_book(tid, user_email):
+        hidden = cr.hidden_lectures(tid, authorization)
+        cr.check_section_open(client_section_hint, hidden)
+        with lr.request_book(tid, user_email, hidden):
             return _chat_direct_in_section(chat_message, user_email, client_section_hint, tid)
 
     combined_images: List[str] = list(chat_message.images_b64 or [])
@@ -657,7 +660,9 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
     tid = (chat_message.textbook_id or bb.DEFAULT_BOOK_ID).strip() or bb.DEFAULT_BOOK_ID
     if not user_email and tid.startswith("user_"):
         tid = bb.DEFAULT_BOOK_ID
-    with lr.request_book(tid, user_email):
+    hidden = cr.hidden_lectures(tid, authorization)
+    cr.check_section_open(client_section_hint, hidden)
+    with lr.request_book(tid, user_email, hidden):
 
         # 0) LLM 匹配 topic → 从 data 书本提取对应页
         page_context = ""
@@ -1092,6 +1097,7 @@ async def render_textbook_pages(
     sb = min(start_book, end_book)
     eb = max(start_book, end_book)
     name = (section_title or "").strip()[:600] or "Section"
+    cr.check_pages_open(tid, sb, eb, cr.hidden_lectures(tid, authorization))
 
     with lr.request_book(tid, user_email):
         pdf = lr.get_effective_pdf_bytes()

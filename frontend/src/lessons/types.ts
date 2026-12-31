@@ -7,6 +7,8 @@ export interface LessonProps {
   onAskTutor?: (question: string) => void;
   /** The title of the lesson part now on screen. */
   onSectionChange?: (title: string) => void;
+  /** Open every section without passing the quick checks (instructors, guided tour). */
+  unlockAll?: boolean;
 }
 
 /** A full-page lesson for one chapter (lecture). Loaded lazily: the code downloads when it is opened. */

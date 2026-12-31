@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./MyLearningBar.css";
 import { getOrCreateStudentId } from "./utils/studentId";
 import { useAuth } from "./context/AuthContext";
@@ -25,6 +25,8 @@ import { useLocale } from "./i18n/LocaleContext";
 import { currentOutlinePath, type CurrentSection, type OutlineNodeRef } from "./utils/currentSection";
 import { ONBOARDING_EXPAND_PATHS_EVENT } from "./onboarding/onboardingStorage";
 import { DEFAULT_BOOK_ID } from "./books/registry";
+import { useCourseRelease } from "./release/api";
+import { lockedText, releaseText } from "./release/strings";
 
 type FocsNode = Record<string, unknown>;
 
@@ -188,6 +190,7 @@ export function FocsTreeBranch({
   path,
   onOpenPages,
   currentPath,
+  lock,
 }: {
   title: string;
   node: FocsNode;
@@ -199,6 +202,8 @@ export function FocsTreeBranch({
   onOpenPages?: (detail: OutlineSectionPreviewDetail) => void;
   /** Path of the node to mark as on screen (currentOutlinePath), or null. */
   currentPath: string | null;
+  /** This lecture is closed to students. `blocked` is false for instructors, who can still open it. */
+  lock?: { text: string; blocked: boolean };
 }) {
   const { t } = useLocale();
   const token = sectionTokenForNode(title, path);
@@ -215,6 +220,7 @@ export function FocsTreeBranch({
     onToggleToken(token, hasKids ? node : undefined, hasKids ? path : undefined);
 
   const titleClick = () => {
+    if (lock?.blocked && onOpenPages) return;
     if (onOpenPages && bookRange) {
       onOpenPages({
         sectionTitle: title,
@@ -236,7 +242,9 @@ export function FocsTreeBranch({
       ? t("progress.markLearnedChapter")
       : t("progress.markLearned");
 
-  const titleBtnTitle = splitLearnAndTitle
+  const titleBtnTitle = lock
+    ? lock.text
+    : splitLearnAndTitle
     ? bookRange
       ? t("progress.openPages")
       : learnDotTitle
@@ -277,9 +285,11 @@ export function FocsTreeBranch({
           onClick={titleClick}
           title={titleBtnTitle}
           aria-current={isCurrent ? "true" : undefined}
+          aria-disabled={lock?.blocked && onOpenPages ? true : undefined}
         >
           {title}
           {rangeStr ? <span className="focs-node__range">{rangeStr}</span> : null}
+          {lock ? <span className="focs-node__lock">{lock.text}</span> : null}
         </button>
       </div>
       {hasKids && isOpen ? (
@@ -296,6 +306,7 @@ export function FocsTreeBranch({
               path={path + "/" + k}
               onOpenPages={onOpenPages}
               currentPath={currentPath}
+              lock={lock}
             />
           ))}
         </ul>
@@ -334,6 +345,11 @@ export default function LearningBarPanel({
   const prevStudentIdRef = useRef(studentId);
 
   const learnedSet = useMemo(() => new Set(learned), [learned]);
+  const { canManage, closed } = useCourseRelease(selectedTextbookId);
+  const lockOf = (title: string) => {
+    const l = closed.get(firstSectionToken(title) ?? "");
+    return l ? { text: canManage ? releaseText(locale).closedForStudents : lockedText(l, locale), blocked: !canManage } : undefined;
+  };
 
   useLayoutEffect(() => {
     reconcileSelectedTextbookWithCatalog();
@@ -640,6 +656,11 @@ export default function LearningBarPanel({
             </>
           )}
         </p>
+        {canManage ? (
+          <Link className="my-learning-bar-manage" to="/course-release">
+            {releaseText(locale).manage}
+          </Link>
+        ) : null}
         {error ? <p className="my-learning-bar-status my-learning-bar-status--error">{error}</p> : null}
         {syncHint && !error ? (
           <p className="my-learning-bar-status" style={{ fontSize: "0.9rem", opacity: 0.9 }}>
@@ -682,6 +703,7 @@ export default function LearningBarPanel({
               path={k}
               onOpenPages={variant === "embed" ? onOutlineSectionPreview : undefined}
               currentPath={currentPath}
+              lock={lockOf(k)}
             />
           ))}
         </ul>
