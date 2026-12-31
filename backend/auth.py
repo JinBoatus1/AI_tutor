@@ -30,6 +30,22 @@ def _ensure_init() -> bool:
         return False
 
 
+def verified_email(authorization: Optional[str]) -> Optional[str]:
+    """The caller's email, only if Firebase has verified it.
+
+    Anyone can sign up with an email and password under an address that is not theirs, so
+    anything that grants a role by email must use this, not verify_token.
+    """
+    if not authorization or not authorization.startswith("Bearer ") or not _ensure_init():
+        return None
+    try:
+        decoded = firebase_auth.verify_id_token(authorization[7:])
+    except Exception as e:
+        print(f"[Auth] Token verification failed: {e}", flush=True)
+        return None
+    return decoded.get("email") if decoded.get("email_verified") else None
+
+
 def verify_token(authorization: Optional[str]) -> Optional[str]:
     """
     Verify a Firebase ID token from the Authorization header.

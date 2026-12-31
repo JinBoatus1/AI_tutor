@@ -7,8 +7,8 @@ import re
 import tempfile
 import threading
 from contextlib import contextmanager
-from dataclasses import dataclass
-from typing import Any, Dict, Iterable, Iterator, List, Optional
+from dataclasses import dataclass, replace
+from typing import Any, Dict, FrozenSet, Iterable, Iterator, List, Optional
 
 import builtin_books as bb
 import user_textbook_store as uts
@@ -84,8 +84,13 @@ def clear_request_book() -> None:
 
 
 @contextmanager
-def request_book(book_id: Optional[str], user_email: Optional[str]) -> Iterator[ActiveTextbook]:
+def request_book(
+    book_id: Optional[str], user_email: Optional[str], hidden: FrozenSet[str] = frozenset()
+) -> Iterator[ActiveTextbook]:
+    """`hidden` lectures (course_release) are left out of the outline, so nothing finds their pages."""
     ctx = resolve_textbook_for_request(book_id, user_email)
+    if hidden:
+        ctx = replace(ctx, raw={k: v for k, v in ctx.raw.items() if k.strip().split(" ", 1)[0] not in hidden})
     set_request_book(ctx)
     try:
         yield ctx

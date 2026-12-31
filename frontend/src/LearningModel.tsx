@@ -29,6 +29,9 @@ import { getPracticeSet } from "./data/focsPracticeSets";
 import { GuidePanel } from "./guide/GuidePanel";
 import { guideForSection } from "./guide/chapterOfSection";
 import { lessonForSection } from "./lessons/lessonForSection";
+import { useCourseRelease } from "./release/api";
+import { lockedText } from "./release/strings";
+import { useOnboarding } from "./context/OnboardingContext";
 import { getSectionNoteWithNewVocab, sectionTokenFromTitle, type BookAnchor } from "./utils/sectionNotes";
 import { pageIndexAfterReply, replyIsAboutSection, viewingBookPage } from "./utils/sectionPages";
 import { sectionTokensPreorder } from "./utils/focsSectionOrder";
@@ -224,6 +227,8 @@ export default function LearningModel() {
   const [messages, setMessages] = useState<any[]>([]);
   const { curriculumTree, setCurriculumTree } = useCurriculum();
   const [textbookId, setTextbookId] = useState(() => readSelectedTextbookId());
+  const { canManage, lockedFor } = useCourseRelease(textbookId);
+  const { active: tourActive } = useOnboarding();
 
   const [matchedSection, setMatchedSection] = useState<any>(null);
   const [dataMatchedTopic, setDataMatchedTopic] = useState<{
@@ -402,6 +407,13 @@ export default function LearningModel() {
       setReferenceSectionPages(null);
       setSectionPageIndex(0);
       setOutlinePreviewLoading(true);
+      const locked = lockedFor(detail.sectionTitle);
+      if (locked) {
+        setActiveSectionTitle(null);
+        setOutlinePreviewLoading(false);
+        setOutlinePreviewError(`${detail.sectionTitle}: ${lockedText(locked, locale)}`);
+        return;
+      }
       const previewHint = detail.sectionHint.trim() || sectionTokenFromTitle(detail.sectionTitle) || "";
       if (textbookId.startsWith("user_") && !token) {
         setOutlinePreviewLoading(false);
@@ -524,7 +536,7 @@ export default function LearningModel() {
         setOutlinePreviewLoading(false);
       }
     },
-    [textbookId, token, studentId, t]
+    [textbookId, token, studentId, t, lockedFor, locale]
   );
 
   // Course Materials now lives in the global Sidebar (see Sidebar.tsx). The
@@ -538,7 +550,7 @@ export default function LearningModel() {
   const guide = guideForSection(book?.guides, activeSectionTitle);
   const guideActive = Boolean(guide);
   // A lecture with a lesson opens in Lesson mode; the title bar switches to the lecture notes and back.
-  const lesson = lessonForSection(book?.lessons, activeSectionTitle);
+  const lesson = lockedFor(activeSectionTitle) ? null : lessonForSection(book?.lessons, activeSectionTitle);
   const [readingMode, setReadingMode] = useState<"lesson" | "notes">("lesson");
   // The part of the lesson on screen, so a voice call knows what the student is looking at.
   const [lessonPart, setLessonPart] = useState<string | null>(null);
@@ -1712,7 +1724,12 @@ export default function LearningModel() {
                 </div>
               }
             >
-              <lesson.Component onOpenNotes={openNotesAt} onAskTutor={handleAskChat} onSectionChange={setLessonPart} />
+              <lesson.Component
+                onOpenNotes={openNotesAt}
+                onAskTutor={handleAskChat}
+                onSectionChange={setLessonPart}
+                unlockAll={canManage || tourActive}
+              />
             </Suspense>
           </div>
         ) : null}

@@ -446,3 +446,9 @@
 .ls-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ls-ask-status { font-size: 0.9rem; color: var(--ink-3); }
 .ls-ask-where { margin-top: 12px; font-size: 0.93rem; color: var(--ink-2); }
+
+/* ---------- sections still to open ---------- */
+.ls-toc-item:disabled { color: var(--ink-3); cursor: not-allowed; }
+.ls-toc-item:disabled:hover { background: none; color: var(--ink-3); }
+.ls-check-next { margin-top: 10px; }
+.ls-main .ls-locked { margin: 40px 0 0; padding: 16px 18px; border: 1px dashed var(--rule-2); border-radius: 12px; color: var(--ink-2); background: var(--paper); }

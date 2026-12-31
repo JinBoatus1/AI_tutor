@@ -460,3 +460,9 @@
 .learning-bar-embed .my-learning-bar-header { margin-bottom: 8px; }
 .learning-bar-embed .my-learning-bar-legend { margin: 2px 0 9px; }
 .learning-bar-embed .my-learning-bar-expand-row { margin-bottom: 9px; padding-bottom: 9px; }
+
+/* Lectures an instructor has not opened yet. */
+.focs-node__lock { display: block; font-family: var(--sans); font-size: 0.74rem; font-weight: 400; color: var(--ink-3); }
+.focs-node > .focs-node > .focs-node__row .focs-node__label[aria-disabled="true"],
+.focs-node__label[aria-disabled="true"] { color: var(--ink-3); font-weight: 400; cursor: not-allowed; }
+.my-learning-bar-manage { display: inline-block; margin: 2px 0 8px; font-size: 0.85rem; color: var(--teal); }

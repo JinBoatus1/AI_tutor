@@ -59,3 +59,8 @@ def homework():
 def homework_pages():
     """Return the homework_pages collection (one JPEG per page), or None."""
     return _db["homework_pages"] if _db is not None else None
+
+
+def course_release():
+    """Return the course_release collection (one doc per course: which lectures are open), or None."""
+    return _db["course_release"] if _db is not None else None
