@@ -41,6 +41,11 @@ const I = {
       <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
     </svg>
   ),
+  live: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3" />
+    </svg>
+  ),
   course: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M21 10v4.5" /><path d="M7 12v3.6c0 1.1 2.2 2.4 5 2.4s5-1.3 5-2.4V12" />
@@ -79,11 +84,12 @@ const I = {
   ),
 };
 
-type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.homework" | "sidebar.grades" | "sidebar.autoGrader"; icon: ReactNode; path: string };
+type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.homework" | "sidebar.liveTutor" | "sidebar.grades" | "sidebar.autoGrader"; icon: ReactNode; path: string };
 
 const TABS: Tab[] = [
   { key: "/learning", labelKey: "sidebar.learningMode", icon: I.learning, path: "/learning" },
   { key: "/homework", labelKey: "sidebar.homework", icon: I.homework, path: "/homework" },
+  { key: "/live-tutor", labelKey: "sidebar.liveTutor", icon: I.live, path: "/live-tutor" },
   { key: "/grades", labelKey: "sidebar.grades", icon: I.course, path: "/grades" },
   // Auto Grader is hidden for now: restore this line and its card in Home.tsx. The /autograder route still works.
   // { key: "/autograder", labelKey: "sidebar.autoGrader", icon: I.grader, path: "/autograder" },
@@ -279,6 +285,8 @@ export default function Sidebar() {
     ? "/autograder"
     : location.pathname.startsWith("/homework")
       ? "/homework"
+    : location.pathname.startsWith("/live-tutor")
+      ? "/live-tutor"
     : location.pathname.startsWith("/grades")
       ? "/grades"
       : location.pathname.startsWith("/learning")
